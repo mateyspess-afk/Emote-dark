@@ -5513,6 +5513,71 @@ if typeof(SettingsLib.UI) == "Instance" then
     emotesDarkAttachAutoTranslationRoot(SettingsLib.UI)
 end
 
+-- Countdown to the next script update (2027), bottom-right corner,
+-- below the jump button. Transparent background, white text, and it
+-- never sinks touch input.
+do
+    local countdownGuiName = "EmotesDarkUpdateCountdown"
+    local playerGui = game:GetService("Players").LocalPlayer
+        and game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui")
+    for _, container in ipairs({CoreGui, playerGui}) do
+        local oldCountdown = container and container:FindFirstChild(countdownGuiName)
+        if oldCountdown then oldCountdown:Destroy() end
+    end
+
+    local countdownGui = Instance.new("ScreenGui")
+    countdownGui.Name = countdownGuiName
+    countdownGui.ResetOnSpawn = false
+    countdownGui.IgnoreGuiInset = true
+    countdownGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    countdownGui.DisplayOrder = 900
+    local parented = pcall(function() countdownGui.Parent = CoreGui end)
+    if not parented or not countdownGui.Parent then
+        countdownGui.Parent = playerGui
+    end
+
+    local countdownLabel = Instance.new("TextLabel")
+    countdownLabel.Name = "Countdown"
+    countdownLabel.AnchorPoint = Vector2.new(1, 1)
+    countdownLabel.Position = UDim2.new(1, -10, 1, -6)
+    countdownLabel.Size = UDim2.fromOffset(380, 22)
+    countdownLabel.BackgroundTransparency = 1
+    countdownLabel.BorderSizePixel = 0
+    countdownLabel.Font = Enum.Font.GothamBold
+    countdownLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    countdownLabel.TextSize = 13
+    countdownLabel.TextXAlignment = Enum.TextXAlignment.Right
+    countdownLabel.TextYAlignment = Enum.TextYAlignment.Center
+    countdownLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+    countdownLabel.TextStrokeTransparency = 0.45
+    countdownLabel.Active = false
+    countdownLabel.Selectable = false
+    countdownLabel.ZIndex = 1
+    countdownLabel.Parent = countdownGui
+
+    local countdownTarget = os.time({year = 2027, month = 1, day = 1, hour = 0, min = 0, sec = 0})
+    local function updateCountdown()
+        local remaining = math.max(0, countdownTarget - os.time())
+        local days = math.floor(remaining / 86400)
+        local hours = math.floor((remaining % 86400) / 3600)
+        local minutes = math.floor((remaining % 3600) / 60)
+        local seconds = remaining % 60
+        countdownLabel.Text = string.format(
+            "Próxima atualização do script em %dd %02d:%02d:%02d",
+            days, hours, minutes, seconds
+        )
+        return remaining
+    end
+
+    updateCountdown()
+    task.spawn(function()
+        while countdownLabel.Parent do
+            if updateCountdown() <= 0 then break end
+            task.wait(1)
+        end
+    end)
+end
+
 ToggleContainer = Instance.new("Frame")
 ToggleContainer.Name = "open/Close"
 ToggleContainer.Parent = SettingsLib.UI
