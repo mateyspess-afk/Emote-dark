@@ -947,13 +947,9 @@ emotesDarkUpdateConfirmed = false
 emotesDarkCreditsConfirmed = false
 
 UPDATE_INFO_ITEMS = {
-    { kind = "ADD", key = "scriptBlacklist" },
-    { kind = "ADD", key = "blacklistEntry" },
-    { kind = "REMOVED", key = "emoteSync" },
-    { kind = "FIXED", key = "freezeSpeed" },
-    { kind = "FIXED", key = "scriptStartup" },
-    { kind = "IMPROVED", key = "loadingTitle" },
-    { kind = "IMPROVED", key = "localTimestamp" },
+    { kind = "ADD", key = "countdown2027" },
+    { kind = "FIXED", key = "settingsTouch" },
+    { kind = "REMOVED", key = "pixButton" },
 }
 
 UPDATE_INFO_TRANSLATIONS = {
@@ -963,13 +959,9 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continue",
         prefixes = { ADD = "+ Added:", FIXED = "✓ Fixed:", IMPROVED = "↑ Improved:", REMOVED = "− Removed:" },
         items = {
-            scriptBlacklist = "Added a configurable UserId/reason blacklist; listed users are kicked when they launch the script and see the configured reason",
-            blacklistEntry = "Added a blacklist entry for abusive bug-report content; the stored reason is in English",
-            emoteSync = "Removed the 5-second hold-to-sync emote feature",
-            freezeSpeed = "Fixed Freeze and Speed controls to apply to the active emote and behave correctly during movement and jumps",
-            scriptStartup = "Fixed a stray syntax terminator that could prevent the script from starting",
-            loadingTitle = "Improved the Halloween loading-title animation and its fit on different screen sizes",
-            localTimestamp = "The release date and time now use the player's local time zone and locale",
+            countdown2027 = "Added a countdown to the next script update in 2027 in the bottom-right corner, with a transparent background, white text and online translation",
+            settingsTouch = "Fixed the settings GUI blocking all touch input and camera movement on mobile",
+            pixButton = "Removed the Pix key button from the credits screen",
         },
     },
     pt = {
@@ -978,13 +970,9 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Adicionado:", FIXED = "✓ Corrigido:", IMPROVED = "↑ Melhorado:", REMOVED = "− Removido:" },
         items = {
-            scriptBlacklist = "Adicionada uma blacklist configurável por UserId e motivo; ao iniciar o script, o usuário listado recebe kick e vê o motivo configurado",
-            blacklistEntry = "Adicionada uma entrada por conteúdo abusivo em relatório de bug; o motivo salvo está em inglês",
-            emoteSync = "Removido o recurso de sincronizar emote segurando por 5 segundos",
-            freezeSpeed = "Corrigidos os controles Freeze e Speed para atuar no emote ativo e funcionar corretamente durante movimentos e saltos",
-            scriptStartup = "Corrigido um terminador de sintaxe extra que podia impedir o início do script",
-            loadingTitle = "Melhorada a animação do título de carregamento de Halloween e o ajuste para diferentes tamanhos de tela",
-            localTimestamp = "A data e o horário do lançamento agora usam o fuso e o idioma locais do jogador",
+            countdown2027 = "Adicionada uma contagem regressiva para a próxima atualização do script em 2027 no canto inferior direito, com fundo transparente, fonte branca e tradução online",
+            settingsTouch = "Corrigida a GUI de configuração que travava todos os toques e o movimento da câmera no celular",
+            pixButton = "Removido o botão Chave Pix da tela de créditos",
         },
     },
     es = {
@@ -993,13 +981,9 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Añadido:", FIXED = "✓ Corregido:", IMPROVED = "↑ Mejorado:", REMOVED = "− Eliminado:" },
         items = {
-            scriptBlacklist = "Añadida una blacklist configurable por UserId y motivo; al iniciar el script, el usuario listado recibe kick y ve el motivo configurado",
-            blacklistEntry = "Añadida una entrada por contenido abusivo en informes de errores; el motivo guardado está en inglés",
-            emoteSync = "Eliminada la función de sincronizar emotes manteniendo pulsado durante 5 segundos",
-            freezeSpeed = "Corregidos los controles Freeze y Speed para actuar sobre el emote activo y funcionar correctamente al moverse y saltar",
-            scriptStartup = "Corregido un terminador de sintaxis adicional que podía impedir que el script iniciara",
-            loadingTitle = "Mejorada la animación del título de carga de Halloween y su ajuste a distintos tamaños de pantalla",
-            localTimestamp = "La fecha y la hora del lanzamiento ahora usan la zona horaria y el idioma locales del jugador",
+            countdown2027 = "Añadida una cuenta atrás para la próxima actualización del script en 2027 en la esquina inferior derecha, con fondo transparente, texto blanco y traducción en línea",
+            settingsTouch = "Corregida la GUI de configuración que bloqueaba todos los toques y el movimiento de la cámara en el móvil",
+            pixButton = "Eliminado el botón de clave Pix de la pantalla de créditos",
         },
     },
 }
@@ -1206,7 +1190,7 @@ function emotesDarkAttachAutoTranslationRoot(root)
     end)
 end
 
-UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2026-10-26T13:09:00Z"
+UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2026-12-30T20:04:00Z"
 
 function emotesDarkFormatUpdateTimestamp()
     local localeId = "en-us"
