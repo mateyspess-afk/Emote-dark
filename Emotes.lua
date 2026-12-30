@@ -5556,6 +5556,10 @@ do
     countdownLabel.Parent = countdownGui
 
     local countdownTarget = os.time({year = 2027, month = 1, day = 1, hour = 0, min = 0, sec = 0})
+    -- Online translation: the prefix is translated once (and cached) into
+    -- the player's language; only the numbers update every second, so the
+    -- countdown does not fire a translation request per tick.
+    local countdownPrefix = "Next script update in"
     local function updateCountdown()
         local remaining = math.max(0, countdownTarget - os.time())
         local days = math.floor(remaining / 86400)
@@ -5563,13 +5567,23 @@ do
         local minutes = math.floor((remaining % 3600) / 60)
         local seconds = remaining % 60
         countdownLabel.Text = string.format(
-            "Próxima atualização do script em %dd %02d:%02d:%02d",
-            days, hours, minutes, seconds
+            "%s %dd %02d:%02d:%02d",
+            countdownPrefix, days, hours, minutes, seconds
         )
         return remaining
     end
 
     updateCountdown()
+    local countdownLanguage = emotesDarkDetectLanguage()
+    if countdownLanguage ~= "en" and type(emotesDarkTranslateText) == "function" then
+        task.spawn(function()
+            local translated = emotesDarkTranslateText(countdownPrefix, countdownLanguage)
+            if type(translated) == "string" and translated ~= "" and countdownLabel.Parent then
+                countdownPrefix = translated
+                updateCountdown()
+            end
+        end)
+    end
     task.spawn(function()
         while countdownLabel.Parent do
             if updateCountdown() <= 0 then break end
