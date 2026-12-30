@@ -5540,12 +5540,12 @@ do
     countdownLabel.Name = "Countdown"
     countdownLabel.AnchorPoint = Vector2.new(1, 1)
     countdownLabel.Position = UDim2.new(1, -10, 1, -6)
-    countdownLabel.Size = UDim2.fromOffset(380, 22)
+    countdownLabel.Size = UDim2.fromOffset(540, 32)
     countdownLabel.BackgroundTransparency = 1
     countdownLabel.BorderSizePixel = 0
     countdownLabel.Font = Enum.Font.GothamBold
     countdownLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-    countdownLabel.TextSize = 13
+    countdownLabel.TextSize = 19
     countdownLabel.TextXAlignment = Enum.TextXAlignment.Right
     countdownLabel.TextYAlignment = Enum.TextYAlignment.Center
     countdownLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
