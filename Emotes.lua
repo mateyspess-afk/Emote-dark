@@ -950,6 +950,9 @@ UPDATE_INFO_ITEMS = {
     { kind = "ADD", key = "anoNovo2027" },
     { kind = "ADD", key = "musicFavoritesQueue" },
     { kind = "IMPROVED", key = "musicControls" },
+    { kind = "IMPROVED", key = "bugSuggestionWindow" },
+    { kind = "REMOVED", key = "countdown2027" },
+    { kind = "REMOVED", key = "loadingScreenForNow" },
 }
 
 UPDATE_INFO_TRANSLATIONS = {
@@ -959,9 +962,12 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continue",
         prefixes = { ADD = "+ Added:", FIXED = "✓ Fixed:", IMPROVED = "↑ Improved:", REMOVED = "− Removed:" },
         items = {
-            anoNovo2027 = "Added the Ano Novo 2027 theme with a midnight blue-black background, gold details and a themed loading screen; Halloween decorations now appear only in the Halloween theme",
+            anoNovo2027 = "Added the Ano Novo 2027 theme with a midnight blue-black background, gold details; Halloween decorations now appear only in the Halloween theme",
             musicFavoritesQueue = "Added music favorites, a history of the last 30 tracks and a queue with Previous/Next controls",
             musicControls = "Improved the music player with a Play button beside + Queue, ID verification, repeat and shuffle, a 0.50x-2.00x speed slider, saved volume/bass/speed and a Restore defaults button",
+            bugSuggestionWindow = "Improved the bug report and suggestions window with a themed look, Suggestions/Bug tabs, a character counter, a Clear button and a separate draft for each tab",
+            countdown2027 = "Removed the 2027 countdown from the bottom corner",
+            loadingScreenForNow = "Temporarily removed the loading screen; the script now opens directly",
         },
     },
     pt = {
@@ -970,9 +976,12 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Adicionado:", FIXED = "✓ Corrigido:", IMPROVED = "↑ Melhorado:", REMOVED = "− Removido:" },
         items = {
-            anoNovo2027 = "Adicionado o tema Ano Novo 2027, com fundo preto azulado de meia-noite, detalhes dourados e tela de carregamento no tema; as decorações de Halloween agora aparecem só no tema Halloween",
+            anoNovo2027 = "Adicionado o tema Ano Novo 2027, com fundo preto azulado de meia-noite, detalhes dourados; as decorações de Halloween agora aparecem só no tema Halloween",
             musicFavoritesQueue = "Adicionados favoritos de música, histórico das últimas 30 músicas e fila com botões Anterior/Próxima",
             musicControls = "Melhorado o player de música com botão Tocar ao lado do + Fila, verificação do ID, repetir e aleatório, slider de velocidade de 0,50x a 2,00x, volume/grave/velocidade salvos e botão Restaurar padrão",
+            bugSuggestionWindow = "Melhorada a janela de report bug e sugestões, com visual no tema, abas de Sugestões/Bugs, contador de caracteres, botão Limpar e rascunho separado por aba",
+            countdown2027 = "Removida a contagem regressiva para 2027 do canto inferior",
+            loadingScreenForNow = "Removida temporariamente a tela de carregamento; o script agora abre direto",
         },
     },
     es = {
@@ -981,9 +990,12 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Añadido:", FIXED = "✓ Corregido:", IMPROVED = "↑ Mejorado:", REMOVED = "− Eliminado:" },
         items = {
-            anoNovo2027 = "Añadido el tema Ano Novo 2027, con fondo negro azulado de medianoche, detalles dorados y pantalla de carga temática; las decoraciones de Halloween ahora aparecen solo en el tema Halloween",
+            anoNovo2027 = "Añadido el tema Ano Novo 2027, con fondo negro azulado de medianoche, detalles dorados; las decoraciones de Halloween ahora aparecen solo en el tema Halloween",
             musicFavoritesQueue = "Añadidos favoritos de música, historial de las últimas 30 canciones y cola con botones Anterior/Siguiente",
             musicControls = "Mejorado el reproductor de música con botón Reproducir junto a + Cola, verificación del ID, repetir y aleatorio, control de velocidad de 0,50x a 2,00x, volumen/graves/velocidad guardados y botón Restaurar valores predeterminados",
+            bugSuggestionWindow = "Mejorada la ventana de reportes y sugerencias, con aspecto temático, pestañas de Sugerencias/Bugs, contador de caracteres, botón Limpiar y borrador separado por pestaña",
+            countdown2027 = "Eliminada la cuenta regresiva para 2027 de la esquina inferior",
+            loadingScreenForNow = "Eliminada temporalmente la pantalla de carga; el script ahora se abre directamente",
         },
     },
 }
@@ -1190,7 +1202,7 @@ function emotesDarkAttachAutoTranslationRoot(root)
     end)
 end
 
-UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2026-12-31T18:28:00Z"
+UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2026-12-31T21:55:00Z"
 
 function emotesDarkFormatUpdateTimestamp()
     local localeId = "en-us"
