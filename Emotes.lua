@@ -7508,7 +7508,7 @@ function showBugReportWindow()
     card.Parent = SettingsLib.UI
     card.AnchorPoint = Vector2.new(0, 0.5)
     card.Position = UDim2.new(0.08, 0, 0.5, 0)
-    card.Size = UDim2.fromOffset(320, 336)
+    card.Size = UDim2.fromOffset(270, 336)
     card.BackgroundColor3 = palette.background
     card.BackgroundTransparency = 0
     card.BorderSizePixel = 0
@@ -7687,26 +7687,12 @@ function showBugReportWindow()
     local boxCorner = Instance.new("UICorner")
     boxCorner.CornerRadius = UDim.new(0, 10)
     boxCorner.Parent = textBox
-    local boxStroke = Instance.new("UIStroke")
-    boxStroke.Color = accent
-    boxStroke.Thickness = 1
-    boxStroke.Transparency = 0.55
-    boxStroke.Parent = textBox
     local boxPadding = Instance.new("UIPadding")
     boxPadding.PaddingLeft = UDim.new(0, 10)
     boxPadding.PaddingRight = UDim.new(0, 10)
     boxPadding.PaddingTop = UDim.new(0, 8)
     boxPadding.PaddingBottom = UDim.new(0, 8)
     boxPadding.Parent = textBox
-
-    textBox.Focused:Connect(function()
-        boxStroke.Transparency = 0.05
-        boxStroke.Thickness = 1.6
-    end)
-    textBox.FocusLost:Connect(function()
-        boxStroke.Transparency = 0.55
-        boxStroke.Thickness = 1
-    end)
 
     local counterLabel = Instance.new("TextLabel")
     counterLabel.Parent = card
@@ -7845,7 +7831,7 @@ function showBugReportWindow()
         local currentHeight = card.AbsoluteSize.Y / math.max(cardScale.Scale, 0.01)
         if viewport.X <= 0 or viewport.Y <= 0 or currentWidth <= 0 or currentHeight <= 0 then return end
 
-        local desiredWidth = math.clamp(viewport.X * 0.38, 270, 340)
+        local desiredWidth = math.clamp(viewport.X * 0.25, 245, 290)
         local desiredHeight = math.clamp(viewport.Y * 0.66, 300, 360)
         cardScale.Scale = math.min(desiredWidth / currentWidth, desiredHeight / currentHeight)
     end
@@ -7880,47 +7866,7 @@ function showBugReportWindow()
     end)
     task.defer(refreshBugReportLayout)
 
-    local dragging = false
-    local dragInput = nil
-    local dragStart = nil
-    local dragStartPosition = nil
-
-    local function bindDragHandle(handle)
-        handle.InputBegan:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                dragging = true
-                dragInput = input
-                dragStart = input.Position
-                dragStartPosition = card.Position
-
-                input.Changed:Connect(function()
-                    if input.UserInputState == Enum.UserInputState.End then
-                        dragging = false
-                        dragInput = nil
-                    end
-                end)
-            end
-        end)
-
-        handle.InputChanged:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-                dragInput = input
-            end
-        end)
-    end
-    bindDragHandle(title)
-    bindDragHandle(headerIcon)
-
-    UserInputService.InputChanged:Connect(function(input)
-        if not dragging or input ~= dragInput or not dragStart or not dragStartPosition then return end
-        local delta = input.Position - dragStart
-        card.Position = UDim2.new(
-            dragStartPosition.X.Scale,
-            dragStartPosition.X.Offset + delta.X,
-            dragStartPosition.Y.Scale,
-            dragStartPosition.Y.Offset + delta.Y
-        )
-    end)
+    -- Fixed window: no dragging.
 
     local token = bugReportTimerToken + 1
     bugReportTimerToken = token
