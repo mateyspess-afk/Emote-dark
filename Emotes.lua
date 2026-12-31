@@ -947,9 +947,9 @@ emotesDarkUpdateConfirmed = false
 emotesDarkCreditsConfirmed = false
 
 UPDATE_INFO_ITEMS = {
-    { kind = "ADD", key = "countdown2027" },
-    { kind = "FIXED", key = "settingsTouch" },
-    { kind = "REMOVED", key = "pixButton" },
+    { kind = "ADD", key = "anoNovo2027" },
+    { kind = "ADD", key = "musicFavoritesQueue" },
+    { kind = "IMPROVED", key = "musicControls" },
 }
 
 UPDATE_INFO_TRANSLATIONS = {
@@ -959,9 +959,9 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continue",
         prefixes = { ADD = "+ Added:", FIXED = "✓ Fixed:", IMPROVED = "↑ Improved:", REMOVED = "− Removed:" },
         items = {
-            countdown2027 = "Added a countdown to the next script update in 2027 in the bottom-right corner, with a transparent background, white text and online translation",
-            settingsTouch = "Fixed the settings GUI blocking all touch input and camera movement on mobile",
-            pixButton = "Removed the Pix key button from the credits screen",
+            anoNovo2027 = "Added the Ano Novo 2027 theme with a midnight blue-black background, gold details and a themed loading screen; Halloween decorations now appear only in the Halloween theme",
+            musicFavoritesQueue = "Added music favorites, a history of the last 30 tracks and a queue with Previous/Next controls",
+            musicControls = "Improved the music player with a Play button beside + Queue, ID verification, repeat and shuffle, a 0.50x-2.00x speed slider, saved volume/bass/speed and a Restore defaults button",
         },
     },
     pt = {
@@ -970,9 +970,9 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Adicionado:", FIXED = "✓ Corrigido:", IMPROVED = "↑ Melhorado:", REMOVED = "− Removido:" },
         items = {
-            countdown2027 = "Adicionada uma contagem regressiva para a próxima atualização do script em 2027 no canto inferior direito, com fundo transparente, fonte branca e tradução online",
-            settingsTouch = "Corrigida a GUI de configuração que travava todos os toques e o movimento da câmera no celular",
-            pixButton = "Removido o botão Chave Pix da tela de créditos",
+            anoNovo2027 = "Adicionado o tema Ano Novo 2027, com fundo preto azulado de meia-noite, detalhes dourados e tela de carregamento no tema; as decorações de Halloween agora aparecem só no tema Halloween",
+            musicFavoritesQueue = "Adicionados favoritos de música, histórico das últimas 30 músicas e fila com botões Anterior/Próxima",
+            musicControls = "Melhorado o player de música com botão Tocar ao lado do + Fila, verificação do ID, repetir e aleatório, slider de velocidade de 0,50x a 2,00x, volume/grave/velocidade salvos e botão Restaurar padrão",
         },
     },
     es = {
@@ -981,9 +981,9 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Añadido:", FIXED = "✓ Corregido:", IMPROVED = "↑ Mejorado:", REMOVED = "− Eliminado:" },
         items = {
-            countdown2027 = "Añadida una cuenta atrás para la próxima actualización del script en 2027 en la esquina inferior derecha, con fondo transparente, texto blanco y traducción en línea",
-            settingsTouch = "Corregida la GUI de configuración que bloqueaba todos los toques y el movimiento de la cámara en el móvil",
-            pixButton = "Eliminado el botón de clave Pix de la pantalla de créditos",
+            anoNovo2027 = "Añadido el tema Ano Novo 2027, con fondo negro azulado de medianoche, detalles dorados y pantalla de carga temática; las decoraciones de Halloween ahora aparecen solo en el tema Halloween",
+            musicFavoritesQueue = "Añadidos favoritos de música, historial de las últimas 30 canciones y cola con botones Anterior/Siguiente",
+            musicControls = "Mejorado el reproductor de música con botón Reproducir junto a + Cola, verificación del ID, repetir y aleatorio, control de velocidad de 0,50x a 2,00x, volumen/graves/velocidad guardados y botón Restaurar valores predeterminados",
         },
     },
 }
@@ -1190,7 +1190,7 @@ function emotesDarkAttachAutoTranslationRoot(root)
     end)
 end
 
-UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2026-12-30T20:04:00Z"
+UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2026-12-31T18:28:00Z"
 
 function emotesDarkFormatUpdateTimestamp()
     local localeId = "en-us"
@@ -1322,8 +1322,13 @@ function emotesDarkGetStartupThemePalette()
             end
         end
     end)
+    if configThemePresetVersion < 4 then
+        -- Ano Novo 2027 test: activate the new theme once so it can be
+        -- seen right away; switching themes afterwards is respected.
+        selectedTheme = "Ano Novo 2027"
+    end
     local background, accent, text, surface, input, dimText
-    if selectedTheme == "Default" or (selectedTheme ~= "Halloween" and (type(savedThemeData) ~= "table" or type(savedThemeData.Background) ~= "table")) then
+    if selectedTheme == "Default" or (selectedTheme ~= "Halloween" and selectedTheme ~= "Ano Novo 2027" and (type(savedThemeData) ~= "table" or type(savedThemeData.Background) ~= "table")) then
         selectedTheme = "Default"
         background = Color3.fromRGB(28, 30, 32)
         accent = Color3.fromRGB(0, 255, 150)
@@ -1338,6 +1343,13 @@ function emotesDarkGetStartupThemePalette()
         surface = Color3.fromRGB(42, 26, 58)
         input = Color3.fromRGB(30, 18, 43)
         dimText = Color3.fromRGB(205, 182, 220)
+    elseif selectedTheme == "Ano Novo 2027" then
+        background = Color3.fromRGB(6, 10, 24)
+        accent = Color3.fromRGB(255, 193, 64)
+        text = Color3.fromRGB(255, 244, 214)
+        surface = Color3.fromRGB(16, 22, 44)
+        input = Color3.fromRGB(10, 14, 32)
+        dimText = Color3.fromRGB(196, 186, 160)
     else
         local function colorFromTable(value, fallback)
             if type(value) ~= "table" then return fallback end
@@ -1374,6 +1386,14 @@ function emotesDarkGetStartupModalPalette()
         palette.input = Color3.fromRGB(28, 16, 43)
         palette.dimText = Color3.fromRGB(198, 151, 242)
         palette.scrim = Color3.fromRGB(10, 5, 18)
+    elseif palette.name == "Ano Novo 2027" then
+        palette.background = Color3.fromRGB(6, 10, 24)
+        palette.accent = Color3.fromRGB(255, 193, 64)
+        palette.text = Color3.fromRGB(255, 244, 214)
+        palette.surface = Color3.fromRGB(16, 22, 44)
+        palette.input = Color3.fromRGB(10, 14, 32)
+        palette.dimText = Color3.fromRGB(196, 186, 160)
+        palette.scrim = Color3.fromRGB(2, 4, 12)
     end
     return palette
 end
@@ -1453,6 +1473,15 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
                 ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 105, 38)),
             })
             cycleDuration = 4.4
+        elseif palette.name == "Ano Novo 2027" then
+            colors = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 183, 48)),
+                ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 240, 196)),
+                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(212, 144, 32)),
+                ColorSequenceKeypoint.new(0.75, Color3.fromRGB(255, 214, 110)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 183, 48)),
+            })
+            cycleDuration = 4.8
         else
             local accent = palette.accent
             local lightText = palette.text or Color3.new(1, 1, 1)
@@ -1545,12 +1574,14 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
     sizeConstraint.Parent = modal
 
     local modalCorner = Instance.new("UICorner")
-    modalCorner.CornerRadius = UDim.new(0, isHalloweenTheme and 16 or 0)
+    modalCorner.CornerRadius = UDim.new(0, (isHalloweenTheme or palette.name == "Ano Novo 2027") and 16 or 0)
     modalCorner.Parent = modal
 
-    if isHalloweenTheme then
+    if isHalloweenTheme or palette.name == "Ano Novo 2027" then
         local modalGradient = Instance.new("UIGradient")
-        modalGradient.Color = ColorSequence.new(Color3.fromRGB(42, 22, 58), Color3.fromRGB(16, 8, 25))
+        modalGradient.Color = palette.name == "Ano Novo 2027"
+            and ColorSequence.new(Color3.fromRGB(16, 22, 44), Color3.fromRGB(4, 7, 18))
+            or ColorSequence.new(Color3.fromRGB(42, 22, 58), Color3.fromRGB(16, 8, 25))
         modalGradient.Rotation = 90
         modalGradient.Parent = modal
     end
@@ -1932,12 +1963,14 @@ function showUpdateInfoWindow()
     sizeConstraint.Parent = modal
 
     local modalCorner = Instance.new("UICorner")
-    modalCorner.CornerRadius = UDim.new(0, isHalloweenTheme and 16 or 0)
+    modalCorner.CornerRadius = UDim.new(0, (isHalloweenTheme or palette.name == "Ano Novo 2027") and 16 or 0)
     modalCorner.Parent = modal
 
-    if isHalloweenTheme then
+    if isHalloweenTheme or palette.name == "Ano Novo 2027" then
         local modalGradient = Instance.new("UIGradient")
-        modalGradient.Color = ColorSequence.new(Color3.fromRGB(42, 22, 58), Color3.fromRGB(16, 8, 25))
+        modalGradient.Color = palette.name == "Ano Novo 2027"
+            and ColorSequence.new(Color3.fromRGB(16, 22, 44), Color3.fromRGB(4, 7, 18))
+            or ColorSequence.new(Color3.fromRGB(42, 22, 58), Color3.fromRGB(16, 8, 25))
         modalGradient.Rotation = 90
         modalGradient.Parent = modal
     end
@@ -2322,6 +2355,7 @@ end
         local startupPalette = emotesDarkGetStartupThemePalette()
         local isDefaultTheme = startupPalette.name == "Default"
         local isHalloweenTheme = startupPalette.name == "Halloween"
+        local isMidnightGoldTheme = startupPalette.name == "Ano Novo 2027"
         local loadingColors
         if isDefaultTheme then
             loadingColors = {
@@ -2356,6 +2390,40 @@ end
                     Color3.fromRGB(0, 188, 74),
                 },
                 scanline = Color3.fromRGB(82, 255, 118),
+            }
+        elseif isMidnightGoldTheme then
+            loadingColors = {
+                screen = Color3.fromRGB(3, 5, 14),
+                titleFire = {
+                    Color3.fromRGB(255, 240, 196),
+                    Color3.fromRGB(255, 193, 64),
+                    Color3.fromRGB(212, 144, 32),
+                    Color3.fromRGB(255, 214, 110),
+                },
+                titleStroke = Color3.fromRGB(92, 58, 8),
+                titlePulseStroke = Color3.fromRGB(255, 183, 48),
+                card = Color3.fromRGB(8, 12, 28),
+                cardStroke = Color3.fromRGB(255, 193, 64),
+                gradientTop = Color3.fromRGB(16, 22, 44),
+                gradientBottom = Color3.fromRGB(4, 7, 18),
+                accent = Color3.fromRGB(255, 193, 64),
+                subtitle = Color3.fromRGB(255, 244, 214),
+                progress = Color3.fromRGB(255, 214, 110),
+                percent = Color3.fromRGB(255, 226, 150),
+                track = Color3.fromRGB(24, 30, 54),
+                fill = Color3.fromRGB(255, 183, 48),
+                fillGradientTop = Color3.fromRGB(255, 226, 150),
+                fillGradientHighlight = Color3.fromRGB(255, 246, 220),
+                fillGradientBottom = Color3.fromRGB(212, 144, 32),
+                fillGlow = Color3.fromRGB(255, 205, 92),
+                message = Color3.fromRGB(255, 244, 214),
+                footer = Color3.fromRGB(196, 186, 160),
+                particles = {
+                    Color3.fromRGB(255, 193, 64),
+                    Color3.fromRGB(255, 226, 150),
+                    Color3.fromRGB(255, 244, 214),
+                },
+                scanline = Color3.fromRGB(255, 205, 92),
             }
         else
             loadingColors = {
@@ -2498,10 +2566,10 @@ end
             end
             return ""
         end
-                local titleText = isHalloweenTheme and "EMOTE HALLOWEEN" or "EMOTE DARK"
+                local titleText = isHalloweenTheme and "EMOTE HALLOWEEN" or (isMidnightGoldTheme and "ANO NOVO 2027" or "EMOTE DARK")
         local titleFont = isHalloweenTheme and Enum.Font.Creepster or Enum.Font.GothamBlack
         local loadingViewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
-        local titleSize = isHalloweenTheme and 36 or 42
+        local titleSize = (isHalloweenTheme or isMidnightGoldTheme) and 36 or 42
         local maxTitleTextWidth = math.max(150, loadingViewport.X * 0.88 - 48)
         local loadingCardTop = loadingViewport.Y * 0.59 - 126
         local titleCenterY = math.max(32, loadingCardTop - 40)
@@ -2543,7 +2611,7 @@ end
         local titleDropHeight = math.max(220, loadingViewport.Y * 0.72)
         local titleDropDuration = math.clamp(0.72 + loadingViewport.Y / 1800, 0.95, 1.35)
         local xOffset = (titleTextAreaWidth - titleWidth) / 2
-        if not isDefaultTheme then
+        if isHalloweenTheme then
             do
             local titleHat = Instance.new("ImageLabel")
             titleHat.Name = "HalloweenTitleHat"
@@ -2808,7 +2876,7 @@ end
         footer.Font = Enum.Font.GothamBold
         footer.TextXAlignment = Enum.TextXAlignment.Left
         footer.Parent = card
-        if not isDefaultTheme then
+        if isHalloweenTheme then
         local pumpkinImage = Instance.new("ImageLabel")
         pumpkinImage.Name = "RealisticPumpkinTrio"
         pumpkinImage.AnchorPoint = Vector2.new(1, 1)
@@ -2904,7 +2972,7 @@ end
         emotesDarkStartLoadingParticles(gui, particleLayer, loadingColors.particles, TweenService, function()
             return loadingFinished
         end)
-        local fallingLetterSet = isHalloweenTheme and {"H", "A", "L", "L", "O", "W", "E", "N"} or {"E", "M", "O", "T", "E", "D", "A", "R", "K"}
+        local fallingLetterSet = isHalloweenTheme and {"H", "A", "L", "L", "O", "W", "E", "N"} or (isMidnightGoldTheme and {"2", "0", "2", "7", "★"} or {"E", "M", "O", "T", "E", "D", "A", "R", "K"})
         if not isHalloweenTheme then
             for fallingIndex = 1, 14 do
                 local fallingLetter = Instance.new("TextLabel")
@@ -2948,7 +3016,7 @@ end
             end
         end
 
-                if not isDefaultTheme then
+                if isHalloweenTheme then
                     local candleSpecs = {{x = 0.43, height = 27}, {x = 0.50, height = 33}, {x = 0.57, height = 29}}
                     for candleIndex, candleSpec in ipairs(candleSpecs) do
                         local candle = Instance.new("Frame")
@@ -3004,7 +3072,7 @@ end
                     end
                 end
 
-        if not isDefaultTheme then
+        if isHalloweenTheme then
         local batFlightRows = {0.11, 0.19, 0.83, 0.91, 0.28, 0.76}
         local function createFlyingBat(batIndex)
             local bat = Instance.new("Frame")
@@ -4379,8 +4447,8 @@ function LoadConfig()
     environment.lastPlayedAnimation = Config.LastPlayedAnimationData
 end
 LoadConfig()
-if (tonumber(Config.ThemePresetVersion) or 0) < 2 then
-    if Config.SelectedTheme == "Halloween" then
+if (tonumber(Config.ThemePresetVersion) or 0) < 4 then
+    if (tonumber(Config.ThemePresetVersion) or 0) < 2 and Config.SelectedTheme == "Halloween" then
         local savedThemeSelection
         pcall(function()
             if type(isfile) == "function" and type(readfile) == "function" and isfile("dark/EmoteThemes.json") then
@@ -4392,7 +4460,10 @@ if (tonumber(Config.ThemePresetVersion) or 0) < 2 then
         end)
         Config.SelectedTheme = savedThemeSelection or "Default"
     end
-    Config.ThemePresetVersion = 2
+    -- Ano Novo 2027 test: activate the new theme once so it can be
+    -- seen right away; switching themes afterwards is respected.
+    Config.SelectedTheme = "Ano Novo 2027"
+    Config.ThemePresetVersion = 4
     SaveConfig()
 end
 
@@ -5375,10 +5446,11 @@ function SettingsThemeTargetColor(object, property, originalColor, themeData)
     local accent = TableToColor(themeData.Accent or {0, 255, 150})
     local image = TableToColor(themeData.ImageColor or {255, 255, 255})
     local isHalloween = themes and themeData == themes.Halloween
-    local surface = isHalloween and Color3.fromRGB(42, 26, 58) or background:Lerp(accent, 0.10)
+    local isMidnightGold = themes and themeData == themes["Ano Novo 2027"]
+    local surface = isHalloween and Color3.fromRGB(42, 26, 58) or (isMidnightGold and Color3.fromRGB(16, 22, 44) or background:Lerp(accent, 0.10))
     local input = background:Lerp(surface, 0.42)
     local inactive = background:Lerp(surface, 0.70)
-    local dimText = isHalloween and Color3.fromRGB(205, 182, 220) or image:Lerp(background, 0.35)
+    local dimText = isHalloween and Color3.fromRGB(205, 182, 220) or (isMidnightGold and Color3.fromRGB(196, 186, 160) or image:Lerp(background, 0.35))
     local brightAccent = accent:Lerp(image, 0.08)
     if property == "BackgroundColor3" and string.find(objectName, "musicicon", 1, true) == 1 and originalColor == Color3.new(1, 1, 1) then return isDefault and originalColor or image end
     if property == "BackgroundColor3" or property == "Color" then
@@ -6323,25 +6395,52 @@ MUSIC_CONTROL_TRANSLATIONS = {
         title = "EMOTES DARK PLAYER", idLabel = "Audio ID", idPlaceholder = "Paste a Roblox audio ID",
         track = "Track", noTrack = "Choose a track", resolving = "Loading track details...",
         invalidId = "Enter a valid numeric ID.", volume = "Volume", bass = "Bass",
-        play = "Play", pause = "Pause", scaleHint = "Fine-tune volume and bass · Roblox audio ID",
+        play = "Play", pause = "Pause", scaleHint = "Favorites, queue and speed are saved · Roblox audio ID",
         lookupFailed = "Details unavailable; playing by ID.", creator = "Creator", noCreator = "Creator unavailable",
         copyId = "Copy ID", copied = "Copied", copyUnavailable = "Clipboard is unavailable.",
+        favorites = "Favorites", history = "History", queue = "Queue", addQueue = "+ Queue",
+        previous = "Previous", next = "Next", speed = "Speed",
+        repeatOff = "Repeat: Off", repeatOne = "Repeat: One", repeatAll = "Repeat: All",
+        shuffleOn = "Shuffle: On", shuffleOff = "Shuffle: Off",
+        emptyFavorites = "No favorites yet. Tap the heart to save a track.",
+        emptyHistory = "Nothing played yet.",
+        emptyQueue = "Queue is empty. Add a track with + Queue.",
+        addedQueue = "Added to queue.", favoriteOn = "Saved to favorites.", favoriteOff = "Removed from favorites.",
+        restoreDefaults = "Restore defaults", restoredDefaults = "Settings restored to default.",
     },
     pt = {
         title = "PLAYER DE MÚSICA", idLabel = "ID do áudio", idPlaceholder = "Cole um ID de áudio do Roblox",
         track = "Faixa", noTrack = "Escolha uma música", resolving = "Carregando detalhes da faixa...",
         invalidId = "Digite um ID numérico válido.", volume = "Volume", bass = "Grave",
-        play = "Tocar", pause = "Pausar", scaleHint = "Ajuste volume e grave · ID de áudio do Roblox",
+        play = "Tocar", pause = "Pausar", scaleHint = "Favoritos, fila e velocidade ficam salvos · ID do Roblox",
         lookupFailed = "Detalhes indisponíveis; reproduzindo pelo ID.", creator = "Criador", noCreator = "Criador não informado",
         copyId = "Copiar ID", copied = "Copiado", copyUnavailable = "Área de transferência indisponível.",
+        favorites = "Favoritos", history = "Histórico", queue = "Fila", addQueue = "+ Fila",
+        previous = "Anterior", next = "Próxima", speed = "Velocidade",
+        repeatOff = "Repetir: Não", repeatOne = "Repetir: Uma", repeatAll = "Repetir: Tudo",
+        shuffleOn = "Aleatório: Sim", shuffleOff = "Aleatório: Não",
+        emptyFavorites = "Nenhum favorito ainda. Toque no coração pra salvar.",
+        emptyHistory = "Nada tocado ainda.",
+        emptyQueue = "Fila vazia. Adicione com o botão + Fila.",
+        addedQueue = "Adicionado à fila.", favoriteOn = "Salvo nos favoritos.", favoriteOff = "Removido dos favoritos.",
+        restoreDefaults = "Restaurar padrão", restoredDefaults = "Ajustes restaurados pro padrão.",
     },
     es = {
         title = "REPRODUCTOR DE MÚSICA", idLabel = "ID de audio", idPlaceholder = "Pega un ID de audio de Roblox",
         track = "Pista", noTrack = "Elige una canción", resolving = "Cargando detalles de la pista...",
         invalidId = "Escribe un ID numérico válido.", volume = "Volumen", bass = "Graves",
-        play = "Reproducir", pause = "Pausar", scaleHint = "Ajusta volumen y graves · ID de audio de Roblox",
+        play = "Reproducir", pause = "Pausar", scaleHint = "Favoritos, cola y velocidad se guardan · ID de Roblox",
         lookupFailed = "Detalles no disponibles; reproduciendo por ID.", creator = "Creador", noCreator = "Creador no disponible",
         copyId = "Copiar ID", copied = "Copiado", copyUnavailable = "Portapapeles no disponible.",
+        favorites = "Favoritos", history = "Historial", queue = "Cola", addQueue = "+ Cola",
+        previous = "Anterior", next = "Siguiente", speed = "Velocidad",
+        repeatOff = "Repetir: No", repeatOne = "Repetir: Una", repeatAll = "Repetir: Todo",
+        shuffleOn = "Aleatorio: Sí", shuffleOff = "Aleatorio: No",
+        emptyFavorites = "Sin favoritos aún. Toca el corazón para guardar.",
+        emptyHistory = "Nada reproducido aún.",
+        emptyQueue = "Cola vacía. Agrega con el botón + Cola.",
+        addedQueue = "Agregado a la cola.", favoriteOn = "Guardado en favoritos.", favoriteOff = "Quitado de favoritos.",
+        restoreDefaults = "Restaurar predeterminado", restoredDefaults = "Ajustes restaurados.",
     },
 }
 
@@ -6373,11 +6472,169 @@ if not musicBassEffect or not musicBassEffect:IsA("EqualizerSoundEffect") then
     musicBassEffect.Parent = musicSound
 end
 
+musicCurrentTrackName = nil
+musicWindowRefresh = nil
+musicLibraryPath = "dark/EmoteMusic.json"
+musicLibrary = {
+    Favorites = {}, History = {}, Queue = {}, QueueIndex = 0,
+    Repeat = "off", Shuffle = false, Volume = 100, Bass = 0, Speed = 100,
+}
+
+local function musicCleanEntries(list)
+    local cleaned = {}
+    if type(list) == "table" then
+        for _, entry in ipairs(list) do
+            if type(entry) == "table" and tostring(entry.Id or ""):match("^%d+$") then
+                table.insert(cleaned, { Id = tostring(entry.Id), Name = type(entry.Name) == "string" and entry.Name or nil })
+            end
+        end
+    end
+    return cleaned
+end
+
+do
+    local ok, decoded = pcall(function()
+        if isfile(musicLibraryPath) then
+            return HttpService:JSONDecode(readfile(musicLibraryPath))
+        end
+        return nil
+    end)
+    if ok and type(decoded) == "table" then
+        musicLibrary.Favorites = musicCleanEntries(decoded.Favorites)
+        musicLibrary.History = musicCleanEntries(decoded.History)
+        musicLibrary.Queue = musicCleanEntries(decoded.Queue)
+        musicLibrary.QueueIndex = math.clamp(math.floor(tonumber(decoded.QueueIndex) or 0), 0, #musicLibrary.Queue)
+        if decoded.Repeat == "one" or decoded.Repeat == "all" then musicLibrary.Repeat = decoded.Repeat end
+        musicLibrary.Shuffle = decoded.Shuffle == true
+        musicLibrary.Volume = math.clamp(math.floor(tonumber(decoded.Volume) or 100), 0, 1000)
+        musicLibrary.Bass = math.clamp(math.floor(tonumber(decoded.Bass) or 0), 0, 1000)
+        musicLibrary.Speed = math.clamp(math.floor(tonumber(decoded.Speed) or 100), 50, 200)
+    end
+end
+
+musicSound.Volume = musicLibrary.Volume / 100
+musicBassEffect.LowGain = musicLibrary.Bass / 100
+musicSound.PlaybackSpeed = musicLibrary.Speed / 100
+
+function saveMusicLibrary()
+    pcall(function()
+        if not isfolder("dark") then makefolder("dark") end
+        writefile(musicLibraryPath, HttpService:JSONEncode(musicLibrary))
+    end)
+end
+
+musicLibrarySaveToken = 0
+function scheduleMusicLibrarySave()
+    musicLibrarySaveToken = musicLibrarySaveToken + 1
+    local token = musicLibrarySaveToken
+    task.delay(0.6, function()
+        if token == musicLibrarySaveToken then saveMusicLibrary() end
+    end)
+end
+
+function musicFindEntry(list, assetId)
+    for index, entry in ipairs(list) do
+        if entry.Id == assetId then return entry, index end
+    end
+    return nil, nil
+end
+
+function musicRememberTrackName(assetId, name)
+    if not assetId or not name or name == "" then return end
+    if musicCurrentTrackId == assetId then musicCurrentTrackName = name end
+    for _, list in ipairs({ musicLibrary.Favorites, musicLibrary.History, musicLibrary.Queue }) do
+        local entry = musicFindEntry(list, assetId)
+        if entry then entry.Name = name end
+    end
+    scheduleMusicLibrarySave()
+end
+
+function musicLookupTrackName(assetId)
+    task.spawn(function()
+        local ok, info = pcall(function()
+            return game:GetService("MarketplaceService"):GetProductInfo(tonumber(assetId), Enum.InfoType.Asset)
+        end)
+        if ok and type(info) == "table" and type(info.Name) == "string" and info.Name ~= "" then
+            local name = info.Name
+            if #name > 72 then name = string.sub(name, 1, 69) .. "..." end
+            musicRememberTrackName(assetId, name)
+            if musicWindowRefresh then pcall(musicWindowRefresh) end
+        end
+    end)
+end
+
+function musicPlayTrack(assetId, knownName, queueIndex)
+    assetId = tostring(assetId)
+    musicCurrentTrackId = assetId
+    musicCurrentTrackName = knownName
+    if queueIndex ~= nil then
+        musicLibrary.QueueIndex = queueIndex
+    else
+        local _, foundIndex = musicFindEntry(musicLibrary.Queue, assetId)
+        musicLibrary.QueueIndex = foundIndex or 0
+    end
+    local _, historyIndex = musicFindEntry(musicLibrary.History, assetId)
+    if historyIndex then table.remove(musicLibrary.History, historyIndex) end
+    table.insert(musicLibrary.History, 1, { Id = assetId, Name = knownName })
+    while #musicLibrary.History > 30 do table.remove(musicLibrary.History) end
+    musicSound:Stop()
+    musicSound.SoundId = "rbxassetid://" .. assetId
+    musicSound.PlaybackSpeed = musicLibrary.Speed / 100
+    musicSound.TimePosition = 0
+    musicSound:Play()
+    saveMusicLibrary()
+    musicLookupTrackName(assetId)
+    if musicWindowRefresh then pcall(musicWindowRefresh) end
+end
+
+function musicPlayQueueIndex(index)
+    local entry = musicLibrary.Queue[index]
+    if not entry then return false end
+    musicPlayTrack(entry.Id, entry.Name, index)
+    return true
+end
+
+function musicAdvanceQueue(direction, automatic)
+    local count = #musicLibrary.Queue
+    if count == 0 then return false end
+    if musicLibrary.Shuffle and direction > 0 and count > 1 then
+        local index = musicLibrary.QueueIndex
+        while index == musicLibrary.QueueIndex do
+            index = math.random(1, count)
+        end
+        return musicPlayQueueIndex(index)
+    end
+    local index = musicLibrary.QueueIndex + direction
+    if index > count then
+        if automatic and musicLibrary.Repeat ~= "all" then return false end
+        index = 1
+    elseif index < 1 then
+        index = count
+    end
+    return musicPlayQueueIndex(index)
+end
+
+if musicEndedConnection then
+    pcall(function() musicEndedConnection:Disconnect() end)
+end
+do
+    musicEndedConnection = musicSound.Ended:Connect(function()
+        if musicLibrary.Repeat == "one" and musicCurrentTrackId then
+            musicSound.TimePosition = 0
+            musicSound:Play()
+        else
+            musicAdvanceQueue(1, true)
+        end
+        if musicWindowRefresh then pcall(musicWindowRefresh) end
+    end)
+end
+
 function closeMusicControlWindow()
     for _, connection in ipairs(musicInputConnections) do
         pcall(function() connection:Disconnect() end)
     end
     musicInputConnections = {}
+    musicWindowRefresh = nil
     if musicWindow then
         musicWindow:Destroy()
         musicWindow = nil
@@ -6438,7 +6695,7 @@ function showMusicControlWindow()
     card.Parent = SettingsLib.UI
     card.AnchorPoint = Vector2.new(0, 0.5)
     card.Position = UDim2.new(0.08, 0, 0.5, 0)
-    card.Size = UDim2.fromOffset(290, 345)
+    card.Size = UDim2.fromOffset(300, 582)
     card.BackgroundColor3 = backgroundColor
     card.BorderSizePixel = 0
     card.Active = true
@@ -6552,7 +6809,7 @@ function showMusicControlWindow()
     idBox.Parent = card
     idBox.BackgroundColor3 = inputColor
     idBox.Position = UDim2.new(0, 14, 0, 131)
-    idBox.Size = UDim2.new(1, -28, 0, 28)
+    idBox.Size = UDim2.new(1, -160, 0, 28)
     idBox.ClearTextOnFocus = false
     idBox.Font = Enum.Font.Gotham
     idBox.PlaceholderText = translation.idPlaceholder
@@ -6565,12 +6822,44 @@ function showMusicControlWindow()
     idCorner.CornerRadius = UDim.new(0, 7)
     idCorner.Parent = idBox
 
+    local addQueueButton = Instance.new("TextButton")
+    addQueueButton.Name = "AddToQueue"
+    addQueueButton.Parent = card
+    addQueueButton.BackgroundColor3 = surfaceColor
+    addQueueButton.BorderSizePixel = 0
+    addQueueButton.Position = UDim2.new(1, -72, 0, 131)
+    addQueueButton.Size = UDim2.fromOffset(58, 28)
+    addQueueButton.Font = Enum.Font.GothamBold
+    addQueueButton.Text = translation.addQueue
+    addQueueButton.TextColor3 = accentColor
+    addQueueButton.TextSize = 10
+    addQueueButton.ZIndex = 7002
+    local addQueueCorner = Instance.new("UICorner")
+    addQueueCorner.CornerRadius = UDim.new(0, 7)
+    addQueueCorner.Parent = addQueueButton
+
+    local playIdButton = Instance.new("TextButton")
+    playIdButton.Name = "PlayIdNow"
+    playIdButton.Parent = card
+    playIdButton.BackgroundColor3 = accentColor
+    playIdButton.BorderSizePixel = 0
+    playIdButton.Position = UDim2.new(1, -138, 0, 131)
+    playIdButton.Size = UDim2.fromOffset(58, 28)
+    playIdButton.Font = Enum.Font.GothamBold
+    playIdButton.Text = "▶ " .. translation.play
+    playIdButton.TextColor3 = backgroundColor
+    playIdButton.TextSize = 10
+    playIdButton.ZIndex = 7002
+    local playIdCorner = Instance.new("UICorner")
+    playIdCorner.CornerRadius = UDim.new(0, 7)
+    playIdCorner.Parent = playIdButton
+
     local trackLabel = Instance.new("TextLabel")
     trackLabel.Name = "TrackName"
     trackLabel.Parent = card
     trackLabel.BackgroundTransparency = 1
     trackLabel.Position = UDim2.new(0, 82, 0, 44)
-    trackLabel.Size = UDim2.new(1, -96, 0, 22)
+    trackLabel.Size = UDim2.new(1, -132, 0, 22)
     trackLabel.Font = Enum.Font.Gotham
     trackLabel.Text = translation.noTrack
     trackLabel.TextColor3 = textColor
@@ -6585,7 +6874,7 @@ function showMusicControlWindow()
     creatorLabel.Parent = card
     creatorLabel.BackgroundTransparency = 1
     creatorLabel.Position = UDim2.new(0, 82, 0, 67)
-    creatorLabel.Size = UDim2.new(1, -96, 0, 14)
+    creatorLabel.Size = UDim2.new(1, -132, 0, 14)
     creatorLabel.Font = Enum.Font.Gotham
     creatorLabel.Text = translation.creator .. ": " .. translation.noCreator
     creatorLabel.TextColor3 = mutedTextColor
@@ -6635,6 +6924,22 @@ function showMusicControlWindow()
     copyIdCorner.CornerRadius = UDim.new(0, 7)
     copyIdCorner.Parent = copyIdButton
 
+    local favoriteButton = Instance.new("TextButton")
+    favoriteButton.Name = "FavoriteToggle"
+    favoriteButton.Parent = card
+    favoriteButton.BackgroundColor3 = inputColor
+    favoriteButton.BorderSizePixel = 0
+    favoriteButton.Position = UDim2.new(1, -46, 0, 44)
+    favoriteButton.Size = UDim2.fromOffset(30, 30)
+    favoriteButton.Font = Enum.Font.GothamBold
+    favoriteButton.Text = "♡"
+    favoriteButton.TextColor3 = mutedTextColor
+    favoriteButton.TextSize = 17
+    favoriteButton.ZIndex = 7004
+    local favoriteCorner = Instance.new("UICorner")
+    favoriteCorner.CornerRadius = UDim.new(0, 8)
+    favoriteCorner.Parent = favoriteButton
+
     local status = Instance.new("TextLabel")
     status.Name = "Status"
     status.Parent = card
@@ -6683,8 +6988,10 @@ function showMusicControlWindow()
     timeLabel.TextXAlignment = Enum.TextXAlignment.Right
     timeLabel.ZIndex = 7002
 
-    local function createMusicSlider(key, initialValue, top, onValueChanged)
-        local value = math.clamp(math.floor(initialValue + 0.5), 0, 1000)
+    local function createMusicSlider(key, initialValue, top, onValueChanged, minValue, maxValue, formatValue)
+        minValue = minValue or 0
+        maxValue = maxValue or 1000
+        local value = math.clamp(math.floor(initialValue + 0.5), minValue, maxValue)
         local label = Instance.new("TextLabel")
         label.Parent = card
         label.BackgroundTransparency = 1
@@ -6711,7 +7018,7 @@ function showMusicControlWindow()
 
         local fill = Instance.new("Frame")
         fill.Parent = track
-        fill.Size = UDim2.new(value / 1000, 0, 1, 0)
+        fill.Size = UDim2.new((value - minValue) / (maxValue - minValue), 0, 1, 0)
         fill.BackgroundColor3 = accentColor
         fill.BorderSizePixel = 0
         fill.ZIndex = 7003
@@ -6722,7 +7029,7 @@ function showMusicControlWindow()
         local knob = Instance.new("Frame")
         knob.Parent = track
         knob.AnchorPoint = Vector2.new(0.5, 0.5)
-        knob.Position = UDim2.new(value / 1000, 0, 0.5, 0)
+        knob.Position = UDim2.new((value - minValue) / (maxValue - minValue), 0, 0.5, 0)
         knob.Size = UDim2.fromOffset(16, 16)
         knob.BackgroundColor3 = Color3.fromRGB(245, 245, 245)
         knob.BorderSizePixel = 0
@@ -6732,15 +7039,15 @@ function showMusicControlWindow()
         knobCorner.Parent = knob
 
         local function applyValue(nextValue)
-            value = math.clamp(math.floor(nextValue + 0.5), 0, 1000)
-            label.Text = translation[key] .. ": " .. tostring(value) .. " / 1000"
-            fill.Size = UDim2.new(value / 1000, 0, 1, 0)
-            knob.Position = UDim2.new(value / 1000, 0, 0.5, 0)
+            value = math.clamp(math.floor(nextValue + 0.5), minValue, maxValue)
+            label.Text = translation[key] .. ": " .. (formatValue and formatValue(value) or (tostring(value) .. " / 1000"))
+            fill.Size = UDim2.new((value - minValue) / (maxValue - minValue), 0, 1, 0)
+            knob.Position = UDim2.new((value - minValue) / (maxValue - minValue), 0, 0.5, 0)
             onValueChanged(value)
         end
         local function setValueFromX(x)
             local width = math.max(track.AbsoluteSize.X, 1)
-            applyValue(((x - track.AbsolutePosition.X) / width) * 1000)
+            applyValue(minValue + ((x - track.AbsolutePosition.X) / width) * (maxValue - minValue))
         end
         local dragging = false
         local dragInput = nil
@@ -6765,16 +7072,25 @@ function showMusicControlWindow()
         end)
         table.insert(musicInputConnections, inputConnection)
         applyValue(value)
-        return value
+        return applyValue
     end
 
-    local currentVolume = math.clamp(math.floor((tonumber(musicSound.Volume) or 1) * 100 + 0.5), 0, 1000)
-    local currentBass = math.clamp(math.floor((tonumber(musicBassEffect.LowGain) or 0) * 100 + 0.5), 0, 1000)
-    createMusicSlider("volume", currentVolume, 201, function(value)
+    local setVolumeSlider = createMusicSlider("volume", musicLibrary.Volume, 282, function(value)
+        musicLibrary.Volume = value
         musicSound.Volume = value / 100
+        scheduleMusicLibrarySave()
     end)
-    createMusicSlider("bass", currentBass, 240, function(value)
+    local setBassSlider = createMusicSlider("bass", musicLibrary.Bass, 318, function(value)
+        musicLibrary.Bass = value
         musicBassEffect.LowGain = value / 100
+        scheduleMusicLibrarySave()
+    end)
+    local setSpeedSlider = createMusicSlider("speed", musicLibrary.Speed, 354, function(value)
+        musicLibrary.Speed = value
+        musicSound.PlaybackSpeed = value / 100
+        scheduleMusicLibrarySave()
+    end, 50, 200, function(value)
+        return string.format("%.2fx", value / 100)
     end)
 
     local function createMusicButton(name, text, position, size, isPrimary)
@@ -6796,13 +7112,55 @@ function showMusicControlWindow()
         corner.Parent = button
         return button
     end
-    local playButton = createMusicButton("Play", translation.play, UDim2.new(0, 14, 0, 280), UDim2.fromOffset(126, 34), true)
-    local pauseButton = createMusicButton("Pause", translation.pause, UDim2.new(1, -140, 0, 280), UDim2.fromOffset(126, 34), false)
+    local previousButton = createMusicButton("Previous", translation.previous, UDim2.new(0, 14, 0, 204), UDim2.fromOffset(80, 34), false)
+    local playButton = createMusicButton("PlayPause", translation.play, UDim2.new(0, 102, 0, 204), UDim2.fromOffset(96, 34), true)
+    local nextButton = createMusicButton("Next", translation.next, UDim2.new(1, -94, 0, 204), UDim2.fromOffset(80, 34), false)
+    local repeatButton = createMusicButton("RepeatToggle", translation.repeatOff, UDim2.new(0, 14, 0, 244), UDim2.fromOffset(132, 28), false)
+    local shuffleButton = createMusicButton("ShuffleToggle", translation.shuffleOff, UDim2.new(1, -146, 0, 244), UDim2.fromOffset(132, 28), false)
+    repeatButton.TextSize = 10
+    shuffleButton.TextSize = 10
+
+    local restoreDefaultsButton = createMusicButton("RestoreDefaults", translation.restoreDefaults, UDim2.new(0, 14, 0, 396), UDim2.new(1, -28, 0, 26), false)
+    restoreDefaultsButton.TextSize = 10
+
+    local musicListMode = "favorites"
+    local favoritesTab = createMusicButton("FavoritesTab", translation.favorites, UDim2.new(0, 14, 0, 430), UDim2.fromOffset(86, 28), false)
+    local historyTab = createMusicButton("HistoryTab", translation.history, UDim2.new(0, 107, 0, 430), UDim2.fromOffset(86, 28), false)
+    local queueTab = createMusicButton("QueueTab", translation.queue, UDim2.new(1, -100, 0, 430), UDim2.fromOffset(86, 28), false)
+    favoritesTab.TextSize = 10
+    historyTab.TextSize = 10
+    queueTab.TextSize = 10
+
+    local musicList = Instance.new("ScrollingFrame")
+    musicList.Name = "MusicList"
+    musicList.Parent = card
+    musicList.BackgroundColor3 = inputColor
+    musicList.BorderSizePixel = 0
+    musicList.Position = UDim2.new(0, 14, 0, 464)
+    musicList.Size = UDim2.new(1, -28, 0, 84)
+    musicList.CanvasSize = UDim2.new(0, 0, 0, 0)
+    musicList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    musicList.ScrollBarThickness = 4
+    musicList.ScrollBarImageColor3 = accentColor
+    musicList.ZIndex = 7002
+    local musicListCorner = Instance.new("UICorner")
+    musicListCorner.CornerRadius = UDim.new(0, 8)
+    musicListCorner.Parent = musicList
+    local musicListLayout = Instance.new("UIListLayout")
+    musicListLayout.Padding = UDim.new(0, 4)
+    musicListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    musicListLayout.Parent = musicList
+    local musicListPadding = Instance.new("UIPadding")
+    musicListPadding.PaddingTop = UDim.new(0, 5)
+    musicListPadding.PaddingLeft = UDim.new(0, 5)
+    musicListPadding.PaddingRight = UDim.new(0, 5)
+    musicListPadding.PaddingBottom = UDim.new(0, 5)
+    musicListPadding.Parent = musicList
 
     local scaleHint = Instance.new("TextLabel")
     scaleHint.Parent = card
     scaleHint.BackgroundTransparency = 1
-    scaleHint.Position = UDim2.new(0, 14, 0, 318)
+    scaleHint.Position = UDim2.new(0, 14, 0, 558)
     scaleHint.Size = UDim2.new(1, -28, 0, 16)
     scaleHint.Font = Enum.Font.Gotham
     scaleHint.Text = translation.scaleHint
@@ -6811,6 +7169,7 @@ function showMusicControlWindow()
     scaleHint.TextXAlignment = Enum.TextXAlignment.Center
     scaleHint.ZIndex = 7002
 
+    local refreshMusicWindowUI
     local function setMusicTrackInfo(assetId, name, creatorName)
         idInfoValue.Text = tostring(assetId or "—")
         trackLabel.Text = name or translation.noTrack
@@ -6835,7 +7194,9 @@ function showMusicControlWindow()
                 local creatorName = type(info.Creator) == "table" and tostring(info.Creator.Name or "") or ""
                 if creatorName == "" then creatorName = translation.noCreator end
                 setMusicTrackInfo(assetId, name, creatorName)
+                musicRememberTrackName(assetId, name)
                 status.Text = ""
+                if refreshMusicWindowUI then refreshMusicWindowUI() end
             else
                 setMusicTrackInfo(assetId, translation.track .. " #" .. assetId, translation.noCreator)
                 status.Text = translation.lookupFailed
@@ -6843,33 +7204,261 @@ function showMusicControlWindow()
         end)
     end
 
-    playButton.MouseButton1Click:Connect(function()
+    local function readIdBox()
         local rawId = idBox.Text:gsub("%s+", "")
         local numericId = tonumber(rawId)
         if not numericId or numericId <= 0 or rawId:match("^%d+$") == nil then
-            status.Text = translation.invalidId
-            status.TextColor3 = Color3.fromRGB(255, 130, 130)
+            return nil
+        end
+        return tostring(math.floor(numericId))
+    end
+
+    local function showMusicStatus(text, isError)
+        status.Text = text
+        status.TextColor3 = isError and Color3.fromRGB(255, 130, 130) or accentColor
+    end
+
+    local function playFromIdBox()
+        local assetId = readIdBox()
+        if not assetId then
+            showMusicStatus(translation.invalidId, true)
             return
         end
-        local assetId = tostring(math.floor(numericId))
-        musicCurrentTrackId = assetId
-        status.TextColor3 = accentColor
-        status.Text = translation.resolving
+        showMusicStatus(translation.resolving)
         setMusicTrackInfo(assetId, translation.resolving, translation.noCreator)
-        musicSound:Stop()
-        musicSound.SoundId = "rbxassetid://" .. assetId
-        musicSound.TimePosition = 0
-        musicSound:Play()
+        musicPlayTrack(assetId)
         lookupTrackName(assetId)
+    end
+
+    playIdButton.MouseButton1Click:Connect(playFromIdBox)
+    idBox.FocusLost:Connect(function(enterPressed)
+        if enterPressed then playFromIdBox() end
     end)
 
-    pauseButton.MouseButton1Click:Connect(function()
-        if musicSound.IsPlaying then
+    playButton.MouseButton1Click:Connect(function()
+        local assetId = readIdBox()
+        if assetId and assetId ~= musicCurrentTrackId then
+            showMusicStatus(translation.resolving)
+            setMusicTrackInfo(assetId, translation.resolving, translation.noCreator)
+            musicPlayTrack(assetId)
+            lookupTrackName(assetId)
+        elseif musicSound.IsPlaying then
             musicSound:Pause()
-            status.TextColor3 = mutedTextColor
-            status.Text = translation.pause
+            showMusicStatus(translation.pause)
+            if refreshMusicWindowUI then refreshMusicWindowUI() end
+        elseif musicCurrentTrackId and musicSound.SoundId ~= "" then
+            musicSound:Play()
+            showMusicStatus("")
+            if refreshMusicWindowUI then refreshMusicWindowUI() end
+        elseif assetId then
+            showMusicStatus(translation.resolving)
+            setMusicTrackInfo(assetId, translation.resolving, translation.noCreator)
+            musicPlayTrack(assetId)
+            lookupTrackName(assetId)
+        else
+            showMusicStatus(translation.invalidId, true)
         end
     end)
+
+    previousButton.MouseButton1Click:Connect(function()
+        if musicSound.TimePosition > 3 or #musicLibrary.Queue == 0 then
+            musicSound.TimePosition = 0
+            if musicCurrentTrackId then musicSound:Play() end
+        else
+            musicAdvanceQueue(-1, false)
+        end
+    end)
+
+    nextButton.MouseButton1Click:Connect(function()
+        if not musicAdvanceQueue(1, false) then
+            showMusicStatus(translation.emptyQueue, true)
+        end
+    end)
+
+    repeatButton.MouseButton1Click:Connect(function()
+        if musicLibrary.Repeat == "off" then
+            musicLibrary.Repeat = "one"
+        elseif musicLibrary.Repeat == "one" then
+            musicLibrary.Repeat = "all"
+        else
+            musicLibrary.Repeat = "off"
+        end
+        saveMusicLibrary()
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+
+    shuffleButton.MouseButton1Click:Connect(function()
+        musicLibrary.Shuffle = not musicLibrary.Shuffle
+        saveMusicLibrary()
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+
+    restoreDefaultsButton.MouseButton1Click:Connect(function()
+        setVolumeSlider(100)
+        setBassSlider(0)
+        setSpeedSlider(100)
+        musicLibrary.Repeat = "off"
+        musicLibrary.Shuffle = false
+        saveMusicLibrary()
+        showMusicStatus(translation.restoredDefaults)
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+
+    favoriteButton.MouseButton1Click:Connect(function()
+        if not musicCurrentTrackId then
+            showMusicStatus(translation.invalidId, true)
+            return
+        end
+        local _, favoriteIndex = musicFindEntry(musicLibrary.Favorites, musicCurrentTrackId)
+        if favoriteIndex then
+            table.remove(musicLibrary.Favorites, favoriteIndex)
+            showMusicStatus(translation.favoriteOff)
+        else
+            table.insert(musicLibrary.Favorites, 1, { Id = musicCurrentTrackId, Name = musicCurrentTrackName })
+            showMusicStatus(translation.favoriteOn)
+        end
+        saveMusicLibrary()
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+
+    addQueueButton.MouseButton1Click:Connect(function()
+        local assetId = readIdBox()
+        if not assetId then
+            showMusicStatus(translation.invalidId, true)
+            return
+        end
+        table.insert(musicLibrary.Queue, { Id = assetId })
+        saveMusicLibrary()
+        musicLookupTrackName(assetId)
+        showMusicStatus(translation.addedQueue)
+        if not musicSound.IsPlaying and not musicCurrentTrackId then
+            musicPlayQueueIndex(#musicLibrary.Queue)
+        elseif refreshMusicWindowUI then
+            refreshMusicWindowUI()
+        end
+    end)
+
+    favoritesTab.MouseButton1Click:Connect(function()
+        musicListMode = "favorites"
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+    historyTab.MouseButton1Click:Connect(function()
+        musicListMode = "history"
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+    queueTab.MouseButton1Click:Connect(function()
+        musicListMode = "queue"
+        if refreshMusicWindowUI then refreshMusicWindowUI() end
+    end)
+
+    local function renderMusicList()
+        for _, child in ipairs(musicList:GetChildren()) do
+            if child:IsA("GuiObject") then child:Destroy() end
+        end
+        local list = musicListMode == "favorites" and musicLibrary.Favorites
+            or musicListMode == "history" and musicLibrary.History
+            or musicLibrary.Queue
+        if #list == 0 then
+            local empty = Instance.new("TextLabel")
+            empty.Parent = musicList
+            empty.BackgroundTransparency = 1
+            empty.Size = UDim2.new(1, -10, 0, 30)
+            empty.Font = Enum.Font.Gotham
+            empty.Text = musicListMode == "favorites" and translation.emptyFavorites
+                or musicListMode == "history" and translation.emptyHistory
+                or translation.emptyQueue
+            empty.TextColor3 = mutedTextColor
+            empty.TextSize = 10
+            empty.TextWrapped = true
+            empty.ZIndex = 7003
+            return
+        end
+        for index, entry in ipairs(list) do
+            local isCurrent = entry.Id == musicCurrentTrackId
+                and (musicListMode ~= "queue" or index == musicLibrary.QueueIndex)
+            local row = Instance.new("Frame")
+            row.Name = "MusicRow" .. index
+            row.Parent = musicList
+            row.BackgroundColor3 = isCurrent and surfaceColor or backgroundColor
+            row.BorderSizePixel = 0
+            row.Size = UDim2.new(1, -10, 0, 30)
+            row.LayoutOrder = index
+            row.ZIndex = 7003
+            local rowCorner = Instance.new("UICorner")
+            rowCorner.CornerRadius = UDim.new(0, 6)
+            rowCorner.Parent = row
+            local rowButton = Instance.new("TextButton")
+            rowButton.Parent = row
+            rowButton.BackgroundTransparency = 1
+            rowButton.Position = UDim2.fromOffset(8, 0)
+            rowButton.Size = UDim2.new(1, -44, 1, 0)
+            rowButton.Font = isCurrent and Enum.Font.GothamBold or Enum.Font.Gotham
+            rowButton.Text = (isCurrent and "♪ " or "") .. (entry.Name or (translation.track .. " #" .. entry.Id))
+            rowButton.TextColor3 = isCurrent and accentColor or textColor
+            rowButton.TextSize = 10
+            rowButton.TextTruncate = Enum.TextTruncate.AtEnd
+            rowButton.TextXAlignment = Enum.TextXAlignment.Left
+            rowButton.ZIndex = 7004
+            rowButton.MouseButton1Click:Connect(function()
+                idBox.Text = entry.Id
+                if musicListMode == "queue" then
+                    musicPlayQueueIndex(index)
+                else
+                    musicPlayTrack(entry.Id, entry.Name)
+                end
+                lookupTrackName(entry.Id)
+            end)
+            local removeButton = Instance.new("TextButton")
+            removeButton.Parent = row
+            removeButton.BackgroundTransparency = 1
+            removeButton.Position = UDim2.new(1, -30, 0, 0)
+            removeButton.Size = UDim2.fromOffset(26, 30)
+            removeButton.Font = Enum.Font.GothamBold
+            removeButton.Text = "×"
+            removeButton.TextColor3 = mutedTextColor
+            removeButton.TextSize = 16
+            removeButton.ZIndex = 7004
+            removeButton.MouseButton1Click:Connect(function()
+                table.remove(list, index)
+                if musicListMode == "queue" then
+                    if index < musicLibrary.QueueIndex then
+                        musicLibrary.QueueIndex = musicLibrary.QueueIndex - 1
+                    elseif index == musicLibrary.QueueIndex then
+                        musicLibrary.QueueIndex = 0
+                    end
+                end
+                saveMusicLibrary()
+                if refreshMusicWindowUI then refreshMusicWindowUI() end
+            end)
+        end
+    end
+
+    refreshMusicWindowUI = function()
+        if not (musicWindow and musicWindow.Parent) then return end
+        local isFavorite = musicCurrentTrackId and musicFindEntry(musicLibrary.Favorites, musicCurrentTrackId) ~= nil
+        favoriteButton.Text = isFavorite and "♥" or "♡"
+        favoriteButton.TextColor3 = isFavorite and accentColor or mutedTextColor
+        repeatButton.Text = musicLibrary.Repeat == "one" and translation.repeatOne
+            or musicLibrary.Repeat == "all" and translation.repeatAll
+            or translation.repeatOff
+        repeatButton.TextColor3 = musicLibrary.Repeat ~= "off" and accentColor or textColor
+        shuffleButton.Text = musicLibrary.Shuffle and translation.shuffleOn or translation.shuffleOff
+        shuffleButton.TextColor3 = musicLibrary.Shuffle and accentColor or textColor
+        playButton.Text = musicSound.IsPlaying and translation.pause or translation.play
+        favoritesTab.BackgroundColor3 = musicListMode == "favorites" and accentColor or surfaceColor
+        favoritesTab.TextColor3 = musicListMode == "favorites" and backgroundColor or textColor
+        historyTab.BackgroundColor3 = musicListMode == "history" and accentColor or surfaceColor
+        historyTab.TextColor3 = musicListMode == "history" and backgroundColor or textColor
+        queueTab.BackgroundColor3 = musicListMode == "queue" and accentColor or surfaceColor
+        queueTab.TextColor3 = musicListMode == "queue" and backgroundColor or textColor
+        if musicCurrentTrackId then
+            idInfoValue.Text = musicCurrentTrackId
+            if musicCurrentTrackName then trackLabel.Text = musicCurrentTrackName end
+            artwork.Image = "rbxthumb://type=Asset&id=" .. musicCurrentTrackId .. "&w=150&h=150"
+        end
+        renderMusicList()
+    end
+    musicWindowRefresh = refreshMusicWindowUI
 
     copyIdButton.MouseButton1Click:Connect(function()
         local rawId = idBox.Text:gsub("%s+", "")
@@ -6924,8 +7513,8 @@ function showMusicControlWindow()
         local currentWidth = card.AbsoluteSize.X / math.max(cardScale.Scale, 0.01)
         local currentHeight = card.AbsoluteSize.Y / math.max(cardScale.Scale, 0.01)
         if viewport.X <= 0 or viewport.Y <= 0 or currentWidth <= 0 or currentHeight <= 0 then return end
-        local desiredWidth = math.clamp(viewport.X * 0.25, 250, 300)
-        local desiredHeight = math.clamp(viewport.Y * 0.5, 320, 360)
+        local desiredWidth = math.clamp(viewport.X * 0.34, 250, 320)
+        local desiredHeight = math.clamp(viewport.Y * 0.94, 320, 640)
         cardScale.Scale = math.min(desiredWidth / currentWidth, desiredHeight / currentHeight)
         local margin = math.max(16, viewport.X * 0.04)
         local desiredX = math.min(math.max(viewport.X * 0.08, margin), math.max(margin, viewport.X - card.AbsoluteSize.X - margin))
@@ -6944,9 +7533,10 @@ function showMusicControlWindow()
     if existingId then
         idBox.Text = existingId
         musicCurrentTrackId = existingId
-        setMusicTrackInfo(existingId, translation.resolving, translation.noCreator)
+        setMusicTrackInfo(existingId, musicCurrentTrackName or translation.resolving, translation.noCreator)
         lookupTrackName(existingId)
     end
+    refreshMusicWindowUI()
 end
 
 function showBugReportWindow()
@@ -7983,7 +8573,7 @@ function SaveThemesImplementation(themes)
     toSave.Order = themes.Order or {}
     
     for name, data in pairs(themes) do
-        if name ~= "Default" and name ~= "Order" and name ~= "Selected" then
+        if name ~= "Default" and name ~= "Order" and name ~= "Selected" and name ~= "Midnight Gold 2027" then
             toSave.Themes[name] = data
         end
     end
@@ -8044,7 +8634,16 @@ function LoadThemes()
     halloweenTheme.Wheel.SelectionGradientColor = {255, 128, 43}
     halloweenTheme.Wheel.SelectionLineColor = {255, 219, 158}
 
-    local loaded = { Default = defaultTheme, Halloween = halloweenTheme, Order = {"Default", "Halloween"} }
+    local midnightGoldTheme = DeepCopy(defaultTheme)
+    midnightGoldTheme.Background = {6, 10, 24}
+    midnightGoldTheme.Accent = {255, 193, 64}
+    midnightGoldTheme.ImageColor = {255, 244, 214}
+    midnightGoldTheme.IconColors = { Left = {255, 209, 102}, Right = {255, 209, 102} }
+    midnightGoldTheme.Wheel.BackgroundImageColor = {70, 86, 140}
+    midnightGoldTheme.Wheel.SelectionGradientColor = {255, 183, 48}
+    midnightGoldTheme.Wheel.SelectionLineColor = {255, 226, 150}
+
+    local loaded = { Default = defaultTheme, Halloween = halloweenTheme, ["Ano Novo 2027"] = midnightGoldTheme, Order = {"Default", "Halloween", "Ano Novo 2027"} }
     if isfile(ThemeConfigPath) then
         local success, decoded = pcall(function() return HttpService:JSONDecode(readfile(ThemeConfigPath)) end)
         if success and type(decoded) == "table" then
@@ -8052,6 +8651,9 @@ function LoadThemes()
             local orderTable = decoded.Order or {}
             
             for name, data in pairs(themesTable) do
+                if name == "Midnight Gold 2027" then
+                    -- Renamed to Ano Novo 2027; skip the saved old entry.
+                else
                 if not data.Icons then data.Icons = DeepCopy(defaultTheme.Icons) end
                 if not data.Wheel then data.Wheel = DeepCopy(defaultTheme.Wheel) end
                 loaded[name] = data
@@ -8061,15 +8663,16 @@ function LoadThemes()
                     data.IconColors.Left = {0, 0, 0}
                     data.IconColors.Right = {0, 0, 0}
                 end
-                if not decoded.Order and name ~= "Default" and name ~= "Halloween" and not table.find(loaded.Order, name) then
+                if not decoded.Order and name ~= "Default" and name ~= "Halloween" and name ~= "Ano Novo 2027" and not table.find(loaded.Order, name) then
                     table.insert(loaded.Order, name)
+                end
                 end
             end
             
             if decoded.Order then
-                loaded.Order = {"Default", "Halloween"}
+                loaded.Order = {"Default", "Halloween", "Ano Novo 2027"}
                 for _, name in ipairs(decoded.Order) do
-                    if name ~= "Default" and name ~= "Halloween" and loaded[name] and not table.find(loaded.Order, name) then
+                    if name ~= "Default" and name ~= "Halloween" and name ~= "Ano Novo 2027" and loaded[name] and not table.find(loaded.Order, name) then
                         table.insert(loaded.Order, name)
                     end
                 end
@@ -8081,6 +8684,7 @@ function LoadThemes()
 
             loaded.Default = DeepCopy(defaultTheme)
             loaded.Halloween = DeepCopy(halloweenTheme)
+            loaded["Ano Novo 2027"] = DeepCopy(midnightGoldTheme)
             return loaded
         end
     end
@@ -8289,7 +8893,7 @@ function GetNames()
         end
     end
     for name, _ in pairs(themes) do
-        if name ~= "Order" and name ~= "Selected" and not table.find(n, name) then
+        if name ~= "Order" and name ~= "Selected" and name ~= "Midnight Gold 2027" and not table.find(n, name) then
             table.insert(n, name)
         end
     end
@@ -8658,7 +9262,7 @@ end)
 themeDropdown = SettingsLib.AddDropdown(ThemeTab, "Select Theme", GetNames(), currentThemeName, function(v)
     currentThemeName = v
     Config.SelectedTheme = v
-    Config.ThemePresetVersion = 2
+    Config.ThemePresetVersion = 4
     themes.Selected = v
     SaveConfig()
     if themes[v] then
