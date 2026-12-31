@@ -3288,9 +3288,17 @@ end
         if gui.Parent then gui:Destroy() end
     end
     
-    local loadingShown, loadingError = pcall(showEmotesDarkLoadingScreen)
-    if not loadingShown then
-        warn("[EmotesDark] Não foi possível mostrar a tela de carregamento: " .. tostring(loadingError))
+    -- Loading screen disabled for now at the owner's request.
+    -- showEmotesDarkLoadingScreen is kept intact above so it can be
+    -- restored exactly as it was. Clean up any loading GUI left over
+    -- from a previous execution in the same session.
+    do
+        local playerGui = game:GetService("Players").LocalPlayer
+            and game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui")
+        for _, container in ipairs({CoreGui, playerGui}) do
+            local oldLoading = container and container:FindFirstChild("EmotesDarkLoading")
+            if oldLoading then oldLoading:Destroy() end
+        end
     end
 end)()
 
