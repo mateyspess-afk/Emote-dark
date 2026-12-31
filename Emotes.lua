@@ -117,7 +117,7 @@ BUG_REPORT_TRANSLATIONS = {
         placeholder = "E.g.: opening emote X freezes the animation and the button stops responding...", send = "SEND REPORT",
         suggestionsTab = "SUGGESTIONS", bugsTab = "BUG REPORTS", suggestionTitle = "SUGGESTION",
         suggestionHint = "Describe your suggestion. Minimum: 20 characters.", suggestionPlaceholder = "E.g.: add a way to save more favorite emotes...", suggestionSend = "SEND SUGGESTION",
-        suggestionSent = "Suggestion sent: %s", suggestionSentNotify = "Suggestion sent successfully",
+        suggestionSent = "Suggestion sent: %s", suggestionSentNotify = "Suggestion sent successfully", clearText = "Clear",
         links = "Links are not allowed in reports.", kicked = "Links are not allowed in reports. You are kicked for 5 minutes.",
         activeKick = "You are temporarily kicked for 5 minutes because of a link in a report.", minLength = "Write a report with at least 20 characters.",
         cooldown = "Cooldown active: %s", wait = "Wait %s.", sending = "Sending report...", sent = "Report sent: %s", sentNotify = "Report sent successfully",
@@ -129,7 +129,7 @@ BUG_REPORT_TRANSLATIONS = {
         placeholder = "Ex.: abrir o emote X congela a animação e o botão para de responder...", send = "ENVIAR REPORT",
         suggestionsTab = "SUGESTÕES", bugsTab = "REPORTAR BUGS", suggestionTitle = "SUGESTÃO",
         suggestionHint = "Descreva sua sugestão. Mínimo: 20 caracteres.", suggestionPlaceholder = "Ex.: adicionar uma forma de salvar mais emotes favoritos...", suggestionSend = "ENVIAR SUGESTÃO",
-        suggestionSent = "Sugestão enviada: %s", suggestionSentNotify = "Sugestão enviada com sucesso",
+        suggestionSent = "Sugestão enviada: %s", suggestionSentNotify = "Sugestão enviada com sucesso", clearText = "Limpar",
         links = "Links não são permitidos em sugestões ou reports.", kicked = "Links não são permitidos em sugestões ou reports. Você levou kick por 5 minutos.",
         activeKick = "Você está temporariamente expulso por 5 minutos por enviar um link no report.", minLength = "Escreva um report com pelo menos 20 caracteres.",
         cooldown = "Cooldown ativo: %s", wait = "Aguarde %s.", sending = "Enviando report...", sent = "Report enviado: %s", sentNotify = "Report enviado com sucesso",
@@ -141,7 +141,7 @@ BUG_REPORT_TRANSLATIONS = {
         placeholder = "Ej.: abrir el emote X congela la animación y el botón deja de responder...", send = "ENVIAR REPORTE",
         suggestionsTab = "SUGERENCIAS", bugsTab = "REPORTAR BUGS", suggestionTitle = "SUGERENCIA",
         suggestionHint = "Describe tu sugerencia. Mínimo: 20 caracteres.", suggestionPlaceholder = "Ej.: agregar una forma de guardar más emotes favoritos...", suggestionSend = "ENVIAR SUGERENCIA",
-        suggestionSent = "Sugerencia enviada: %s", suggestionSentNotify = "Sugerencia enviada correctamente",
+        suggestionSent = "Sugerencia enviada: %s", suggestionSentNotify = "Sugerencia enviada correctamente", clearText = "Limpiar",
         links = "No se permiten enlaces en sugerencias o reportes.", kicked = "No se permiten enlaces en sugerencias o reportes. Recibiste un kick de 5 minutos.",
         activeKick = "Estás expulsado temporalmente durante 5 minutos por enviar un enlace en el reporte.", minLength = "Escribe un reporte con al menos 20 caracteres.",
         cooldown = "Cooldown activo: %s", wait = "Espera %s.", sending = "Enviando reporte...", sent = "Reporte enviado: %s", sentNotify = "Reporte enviado correctamente",
@@ -7483,6 +7483,15 @@ function showBugReportWindow()
     if bugReportWindow and bugReportWindow.Parent then return end
     closeOtherScriptWindows("BugReportWindow")
 
+    local palette = emotesDarkGetStartupModalPalette()
+    local accent = palette.accent
+    local surface = palette.surface
+    local inputColor = palette.input
+    local textColor = palette.text
+    local dimText = palette.dimText
+    local disabledColor = surface:Lerp(Color3.fromRGB(95, 55, 55), 0.45)
+    local darkText = Color3.fromRGB(24, 20, 8)
+
     local overlay = Instance.new("Frame")
     overlay.Name = "BugReportWindow"
     overlay.Parent = SettingsLib.UI
@@ -7499,8 +7508,8 @@ function showBugReportWindow()
     card.Parent = SettingsLib.UI
     card.AnchorPoint = Vector2.new(0, 0.5)
     card.Position = UDim2.new(0.08, 0, 0.5, 0)
-    card.Size = UDim2.fromOffset(270, 260)
-    card.BackgroundColor3 = Color3.fromRGB(24, 25, 31)
+    card.Size = UDim2.fromOffset(320, 336)
+    card.BackgroundColor3 = palette.background
     card.BackgroundTransparency = 0
     card.BorderSizePixel = 0
     card.Active = true
@@ -7508,169 +7517,316 @@ function showBugReportWindow()
     bugReportWindow = card
 
     local cardCorner = Instance.new("UICorner")
-    cardCorner.CornerRadius = UDim.new(0, 10)
+    cardCorner.CornerRadius = UDim.new(0, 14)
     cardCorner.Parent = card
+
+    local cardGradient = Instance.new("UIGradient")
+    cardGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, surface:Lerp(accent, 0.10)),
+        ColorSequenceKeypoint.new(0.45, palette.background),
+        ColorSequenceKeypoint.new(1, palette.background:Lerp(Color3.new(0, 0, 0), 0.25)),
+    })
+    cardGradient.Rotation = 90
+    cardGradient.Parent = card
+
+    local cardStroke = Instance.new("UIStroke")
+    cardStroke.Color = accent
+    cardStroke.Thickness = 1.4
+    cardStroke.Transparency = 0.15
+    cardStroke.Parent = card
+    emotesDarkStartModalBorderAnimation(cardStroke, palette)
 
     local cardScale = Instance.new("UIScale")
     cardScale.Scale = 1
     cardScale.Parent = card
 
+    local headerIcon = Instance.new("TextLabel")
+    headerIcon.Name = "HeaderIcon"
+    headerIcon.Parent = card
+    headerIcon.BackgroundColor3 = surface
+    headerIcon.Position = UDim2.new(0, 16, 0, 14)
+    headerIcon.Size = UDim2.fromOffset(34, 34)
+    headerIcon.Font = Enum.Font.GothamBold
+    headerIcon.Text = "🐛"
+    headerIcon.TextSize = 17
+    headerIcon.ZIndex = 7002
+    headerIcon.Active = true
+    local headerIconCorner = Instance.new("UICorner")
+    headerIconCorner.CornerRadius = UDim.new(0, 10)
+    headerIconCorner.Parent = headerIcon
+    local headerIconStroke = Instance.new("UIStroke")
+    headerIconStroke.Color = accent
+    headerIconStroke.Thickness = 1
+    headerIconStroke.Transparency = 0.35
+    headerIconStroke.Parent = headerIcon
+
     local title = Instance.new("TextLabel")
     title.Parent = card
     title.BackgroundTransparency = 1
-    title.Position = UDim2.new(0, 18, 0, 12)
-    title.Size = UDim2.new(1, -132, 0, 24)
+    title.Position = UDim2.new(0, 58, 0, 15)
+    title.Size = UDim2.new(1, -150, 0, 24)
     title.Font = Enum.Font.GothamBold
     title.Text = emotesDarkBugText("title")
-    title.TextColor3 = Color3.fromRGB(242, 242, 247)
-    title.TextSize = 14
+    title.TextColor3 = textColor
+    title.TextSize = 15
     title.TextXAlignment = Enum.TextXAlignment.Left
     title.ZIndex = 7002
     title.Active = true
 
-    local function createBugReportTab(name, position, textKey)
+    local subtitle = Instance.new("TextLabel")
+    subtitle.Parent = card
+    subtitle.BackgroundTransparency = 1
+    subtitle.Position = UDim2.new(0, 58, 0, 37)
+    subtitle.Size = UDim2.new(1, -150, 0, 14)
+    subtitle.Font = Enum.Font.Gotham
+    subtitle.Text = "Emote Dark"
+    subtitle.TextColor3 = dimText
+    subtitle.TextSize = 9
+    subtitle.TextXAlignment = Enum.TextXAlignment.Left
+    subtitle.ZIndex = 7002
+
+    local function createBugReportTab(name, position, textKey, icon)
         local button = Instance.new("TextButton")
         button.Name = name
         button.Parent = card
         button.Position = position
-        button.Size = UDim2.new(0.5, -21, 0, 26)
-        button.BackgroundColor3 = Color3.fromRGB(37, 38, 45)
+        button.Size = UDim2.new(0.5, -22, 0, 34)
+        button.BackgroundColor3 = surface
         button.BorderSizePixel = 0
         button.Font = Enum.Font.GothamBold
-        button.Text = emotesDarkBugText(textKey)
-        button.TextColor3 = Color3.fromRGB(235, 235, 240)
-        button.TextSize = 9
+        button.Text = icon .. " " .. emotesDarkBugText(textKey)
+        button.TextColor3 = textColor
+        button.TextSize = 10
+        button.AutoButtonColor = true
         button.ZIndex = 7002
 
         local corner = Instance.new("UICorner")
-        corner.CornerRadius = UDim.new(0, 6)
+        corner.CornerRadius = UDim.new(0, 9)
         corner.Parent = button
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = accent
+        stroke.Thickness = 1
+        stroke.Transparency = 0.55
+        stroke.Parent = button
+        button:SetAttribute("TabIcon", icon)
         return button
     end
 
-    local suggestionTab = createBugReportTab("SuggestionTab", UDim2.new(0, 18, 0, 42), "suggestionsTab")
-    local bugTab = createBugReportTab("BugReportTab", UDim2.new(0.5, 3, 0, 42), "bugsTab")
+    local suggestionTab = createBugReportTab("SuggestionTab", UDim2.new(0, 16, 0, 58), "suggestionsTab", "💡")
+    local bugTab = createBugReportTab("BugReportTab", UDim2.new(0.5, 6, 0, 58), "bugsTab", "🐛")
 
     local close = Instance.new("TextButton")
     close.Parent = card
-    close.BackgroundTransparency = 1
-    close.Position = UDim2.new(1, -40, 0, 9)
+    close.BackgroundColor3 = surface
+    close.Position = UDim2.new(1, -44, 0, 14)
     close.Size = UDim2.fromOffset(28, 28)
     close.Font = Enum.Font.GothamBold
     close.Text = "×"
-    close.TextColor3 = Color3.fromRGB(220, 220, 225)
-    close.TextSize = 24
+    close.TextColor3 = textColor
+    close.TextSize = 20
     close.ZIndex = 7002
+    local closeCorner = Instance.new("UICorner")
+    closeCorner.CornerRadius = UDim.new(1, 0)
+    closeCorner.Parent = close
+
+    local cooldownPill = Instance.new("Frame")
+    cooldownPill.Name = "CooldownPill"
+    cooldownPill.Parent = card
+    cooldownPill.BackgroundColor3 = inputColor
+    cooldownPill.Position = UDim2.new(1, -128, 0, 18)
+    cooldownPill.Size = UDim2.fromOffset(78, 20)
+    cooldownPill.BorderSizePixel = 0
+    cooldownPill.ZIndex = 7002
+    local cooldownCorner = Instance.new("UICorner")
+    cooldownCorner.CornerRadius = UDim.new(1, 0)
+    cooldownCorner.Parent = cooldownPill
 
     local cooldownLabel = Instance.new("TextLabel")
-    cooldownLabel.Parent = card
+    cooldownLabel.Parent = cooldownPill
     cooldownLabel.BackgroundTransparency = 1
-    cooldownLabel.Position = UDim2.new(1, -116, 0, 14)
-    cooldownLabel.Size = UDim2.fromOffset(72, 20)
+    cooldownLabel.Size = UDim2.fromScale(1, 1)
     cooldownLabel.Font = Enum.Font.GothamBold
     cooldownLabel.Text = "00h 00m 00s"
     cooldownLabel.TextColor3 = Color3.fromRGB(130, 225, 155)
     cooldownLabel.TextSize = 9
-    cooldownLabel.TextXAlignment = Enum.TextXAlignment.Right
-    cooldownLabel.ZIndex = 7002
+    cooldownLabel.TextXAlignment = Enum.TextXAlignment.Center
+    cooldownLabel.ZIndex = 7003
 
     local hint = Instance.new("TextLabel")
     hint.Parent = card
     hint.BackgroundTransparency = 1
-    hint.Position = UDim2.new(0, 18, 0, 75)
-    hint.Size = UDim2.new(1, -36, 0, 30)
+    hint.Position = UDim2.new(0, 16, 0, 100)
+    hint.Size = UDim2.new(1, -32, 0, 28)
     hint.Font = Enum.Font.Gotham
     hint.Text = emotesDarkBugText("hint")
-    hint.TextColor3 = Color3.fromRGB(170, 171, 181)
+    hint.TextColor3 = dimText
     hint.TextSize = 10
     hint.TextWrapped = true
     hint.TextXAlignment = Enum.TextXAlignment.Left
+    hint.TextYAlignment = Enum.TextYAlignment.Top
     hint.ZIndex = 7002
 
     local textBox = Instance.new("TextBox")
     textBox.Parent = card
-    textBox.BackgroundColor3 = Color3.fromRGB(37, 38, 45)
-    textBox.Position = UDim2.new(0, 18, 0, 109)
-    textBox.Size = UDim2.new(1, -36, 0, 74)
+    textBox.BackgroundColor3 = inputColor
+    textBox.Position = UDim2.new(0, 16, 0, 130)
+    textBox.Size = UDim2.new(1, -32, 0, 96)
     textBox.ClearTextOnFocus = false
     textBox.Font = Enum.Font.Gotham
     textBox.MultiLine = true
     textBox.PlaceholderText = emotesDarkBugText("placeholder")
-    textBox.PlaceholderColor3 = Color3.fromRGB(120, 121, 130)
+    textBox.PlaceholderColor3 = dimText:Lerp(Color3.new(0, 0, 0), 0.25)
     textBox.Text = ""
-    textBox.TextColor3 = Color3.fromRGB(240, 240, 245)
-    textBox.TextSize = 11
+    textBox.TextColor3 = textColor
+    textBox.TextSize = 12
     textBox.TextWrapped = true
     textBox.TextXAlignment = Enum.TextXAlignment.Left
     textBox.TextYAlignment = Enum.TextYAlignment.Top
     textBox.ZIndex = 7002
 
     local boxCorner = Instance.new("UICorner")
-    boxCorner.CornerRadius = UDim.new(0, 7)
+    boxCorner.CornerRadius = UDim.new(0, 10)
     boxCorner.Parent = textBox
+    local boxStroke = Instance.new("UIStroke")
+    boxStroke.Color = accent
+    boxStroke.Thickness = 1
+    boxStroke.Transparency = 0.55
+    boxStroke.Parent = textBox
+    local boxPadding = Instance.new("UIPadding")
+    boxPadding.PaddingLeft = UDim.new(0, 10)
+    boxPadding.PaddingRight = UDim.new(0, 10)
+    boxPadding.PaddingTop = UDim.new(0, 8)
+    boxPadding.PaddingBottom = UDim.new(0, 8)
+    boxPadding.Parent = textBox
+
+    textBox.Focused:Connect(function()
+        boxStroke.Transparency = 0.05
+        boxStroke.Thickness = 1.6
+    end)
+    textBox.FocusLost:Connect(function()
+        boxStroke.Transparency = 0.55
+        boxStroke.Thickness = 1
+    end)
+
+    local counterLabel = Instance.new("TextLabel")
+    counterLabel.Parent = card
+    counterLabel.BackgroundTransparency = 1
+    counterLabel.Position = UDim2.new(0, 16, 0, 230)
+    counterLabel.Size = UDim2.fromOffset(90, 16)
+    counterLabel.Font = Enum.Font.GothamBold
+    counterLabel.Text = "0/" .. tostring(BUG_REPORT_MIN_LENGTH)
+    counterLabel.TextColor3 = Color3.fromRGB(255, 150, 150)
+    counterLabel.TextSize = 10
+    counterLabel.TextXAlignment = Enum.TextXAlignment.Left
+    counterLabel.ZIndex = 7002
+
+    local clearButton = Instance.new("TextButton")
+    clearButton.Name = "ClearDraft"
+    clearButton.Parent = card
+    clearButton.BackgroundColor3 = surface
+    clearButton.Position = UDim2.new(1, -86, 0, 228)
+    clearButton.Size = UDim2.fromOffset(70, 20)
+    clearButton.Font = Enum.Font.GothamBold
+    clearButton.Text = emotesDarkBugText("clearText")
+    clearButton.TextColor3 = dimText
+    clearButton.TextSize = 9
+    clearButton.ZIndex = 7002
+    local clearCorner = Instance.new("UICorner")
+    clearCorner.CornerRadius = UDim.new(0, 7)
+    clearCorner.Parent = clearButton
+
+    local function refreshCounter()
+        local length = #textBox.Text:gsub("^%s+", ""):gsub("%s+$", "")
+        counterLabel.Text = string.format("%d/%d", length, BUG_REPORT_MIN_LENGTH)
+        counterLabel.TextColor3 = length >= BUG_REPORT_MIN_LENGTH
+            and Color3.fromRGB(130, 225, 155)
+            or Color3.fromRGB(255, 150, 150)
+        clearButton.Visible = #textBox.Text > 0
+    end
+    textBox:GetPropertyChangedSignal("Text"):Connect(refreshCounter)
+    refreshCounter()
 
     local function setBugReportInputEnabled(enabled)
         textBox.TextEditable = enabled
         if enabled then
-            textBox.TextColor3 = Color3.fromRGB(240, 240, 245)
-            textBox.PlaceholderColor3 = Color3.fromRGB(120, 121, 130)
+            textBox.TextColor3 = textColor
+            textBox.PlaceholderColor3 = dimText:Lerp(Color3.new(0, 0, 0), 0.25)
         else
-            textBox.TextColor3 = Color3.fromRGB(145, 145, 155)
-            textBox.PlaceholderColor3 = Color3.fromRGB(95, 95, 105)
+            textBox.TextColor3 = dimText
+            textBox.PlaceholderColor3 = dimText:Lerp(Color3.new(0, 0, 0), 0.45)
         end
     end
 
     local status = Instance.new("TextLabel")
     status.Parent = card
     status.BackgroundTransparency = 1
-    status.Position = UDim2.new(0, 18, 0, 188)
-    status.Size = UDim2.new(1, -36, 0, 26)
+    status.Position = UDim2.new(0, 16, 0, 250)
+    status.Size = UDim2.new(1, -32, 0, 28)
     status.Font = Enum.Font.Gotham
     status.Text = ""
     status.TextColor3 = Color3.fromRGB(255, 150, 150)
     status.TextSize = 10
     status.TextWrapped = true
     status.TextXAlignment = Enum.TextXAlignment.Left
+    status.TextYAlignment = Enum.TextYAlignment.Top
     status.ZIndex = 7002
 
     local send = Instance.new("TextButton")
     send.Parent = card
-    send.BackgroundColor3 = Color3.fromRGB(255, 193, 7)
-    send.Position = UDim2.new(1, -122, 1, -44)
-    send.Size = UDim2.fromOffset(104, 32)
+    send.BackgroundColor3 = accent
+    send.Position = UDim2.new(0, 16, 1, -50)
+    send.Size = UDim2.new(1, -32, 0, 36)
     send.Font = Enum.Font.GothamBold
     send.Text = emotesDarkBugText("send")
-    send.TextColor3 = Color3.fromRGB(30, 30, 35)
-    send.TextSize = 10
+    send.TextColor3 = darkText
+    send.TextSize = 11
     send.ZIndex = 7002
+    local sendCorner = Instance.new("UICorner")
+    sendCorner.CornerRadius = UDim.new(0, 10)
+    sendCorner.Parent = send
 
     local currentReportType = "bug"
+    local drafts = { bug = "", suggestion = "" }
     local reportTranslation = getBugReportTranslation(emotesDarkDetectLanguage()) or BUG_REPORT_TRANSLATIONS.en
     local function applyBugReportMode(translation)
         translation = translation or reportTranslation or BUG_REPORT_TRANSLATIONS.en
         reportTranslation = translation
         local isSuggestion = currentReportType == "suggestion"
+        headerIcon.Text = isSuggestion and "💡" or "🐛"
         title.Text = translation[isSuggestion and "suggestionTitle" or "title"] or title.Text
         hint.Text = translation[isSuggestion and "suggestionHint" or "hint"] or hint.Text
         textBox.PlaceholderText = translation[isSuggestion and "suggestionPlaceholder" or "placeholder"] or textBox.PlaceholderText
-        send.Text = translation[isSuggestion and "suggestionSend" or "send"] or send.Text
-        suggestionTab.Text = translation.suggestionsTab or suggestionTab.Text
-        bugTab.Text = translation.bugsTab or bugTab.Text
-        suggestionTab.BackgroundColor3 = isSuggestion and Color3.fromRGB(255, 193, 7) or Color3.fromRGB(37, 38, 45)
-        suggestionTab.TextColor3 = isSuggestion and Color3.fromRGB(30, 30, 35) or Color3.fromRGB(235, 235, 240)
-        bugTab.BackgroundColor3 = isSuggestion and Color3.fromRGB(37, 38, 45) or Color3.fromRGB(255, 193, 7)
-        bugTab.TextColor3 = isSuggestion and Color3.fromRGB(235, 235, 240) or Color3.fromRGB(30, 30, 35)
+        send.Text = (isSuggestion and "💡 " or "🐛 ") .. (translation[isSuggestion and "suggestionSend" or "send"] or send.Text)
+        clearButton.Text = translation.clearText or clearButton.Text
+        suggestionTab.Text = "💡 " .. (translation.suggestionsTab or suggestionTab.Text)
+        bugTab.Text = "🐛 " .. (translation.bugsTab or bugTab.Text)
+        suggestionTab.BackgroundColor3 = isSuggestion and accent or surface
+        suggestionTab.TextColor3 = isSuggestion and darkText or textColor
+        bugTab.BackgroundColor3 = isSuggestion and surface or accent
+        bugTab.TextColor3 = isSuggestion and textColor or darkText
+    end
+
+    local function switchReportType(reportType)
+        if currentReportType == reportType then return end
+        drafts[currentReportType] = textBox.Text
+        currentReportType = reportType
+        textBox.Text = drafts[reportType] or ""
+        status.Text = ""
+        applyBugReportMode()
+        refreshCounter()
     end
 
     suggestionTab.MouseButton1Click:Connect(function()
-        currentReportType = "suggestion"
-        status.Text = ""
-        applyBugReportMode()
+        switchReportType("suggestion")
     end)
     bugTab.MouseButton1Click:Connect(function()
-        currentReportType = "bug"
+        switchReportType("bug")
+    end)
+    clearButton.MouseButton1Click:Connect(function()
+        textBox.Text = ""
+        drafts[currentReportType] = ""
         status.Text = ""
-        applyBugReportMode()
+        refreshCounter()
     end)
     applyBugReportMode()
 
@@ -7681,10 +7837,6 @@ function showBugReportWindow()
         applyBugReportMode(translation)
     end)
 
-    local sendCorner = Instance.new("UICorner")
-    sendCorner.CornerRadius = UDim.new(0, 7)
-    sendCorner.Parent = send
-
     local function fitBugReportCard()
         if not overlay.Parent then return end
 
@@ -7693,8 +7845,8 @@ function showBugReportWindow()
         local currentHeight = card.AbsoluteSize.Y / math.max(cardScale.Scale, 0.01)
         if viewport.X <= 0 or viewport.Y <= 0 or currentWidth <= 0 or currentHeight <= 0 then return end
 
-        local desiredWidth = math.clamp(viewport.X * 0.25, 245, 290)
-        local desiredHeight = math.clamp(viewport.Y * 0.50, 230, 265)
+        local desiredWidth = math.clamp(viewport.X * 0.38, 270, 340)
+        local desiredHeight = math.clamp(viewport.Y * 0.66, 300, 360)
         cardScale.Scale = math.min(desiredWidth / currentWidth, desiredHeight / currentHeight)
     end
 
@@ -7733,27 +7885,31 @@ function showBugReportWindow()
     local dragStart = nil
     local dragStartPosition = nil
 
-    title.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragInput = input
-            dragStart = input.Position
-            dragStartPosition = card.Position
+    local function bindDragHandle(handle)
+        handle.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragging = true
+                dragInput = input
+                dragStart = input.Position
+                dragStartPosition = card.Position
 
-            input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then
-                    dragging = false
-                    dragInput = nil
-                end
-            end)
-        end
-    end)
+                input.Changed:Connect(function()
+                    if input.UserInputState == Enum.UserInputState.End then
+                        dragging = false
+                        dragInput = nil
+                    end
+                end)
+            end
+        end)
 
-    title.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-            dragInput = input
-        end
-    end)
+        handle.InputChanged:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+                dragInput = input
+            end
+        end)
+    end
+    bindDragHandle(title)
+    bindDragHandle(headerIcon)
 
     UserInputService.InputChanged:Connect(function(input)
         if not dragging or input ~= dragInput or not dragStart or not dragStartPosition then return end
@@ -7775,7 +7931,7 @@ function showBugReportWindow()
             send.Active = false
             send.AutoButtonColor = false
             pcall(function() send.Interactable = false end)
-            send.BackgroundColor3 = Color3.fromRGB(95, 55, 55)
+            send.BackgroundColor3 = disabledColor
             return true
         end
         if isBugReportOwner() then
@@ -7785,7 +7941,7 @@ function showBugReportWindow()
             send.Active = true
             send.AutoButtonColor = true
             pcall(function() send.Interactable = true end)
-            send.BackgroundColor3 = Color3.fromRGB(255, 193, 7)
+            send.BackgroundColor3 = accent
             return true
         end
 
@@ -7797,7 +7953,7 @@ function showBugReportWindow()
             send.Active = false
             send.AutoButtonColor = false
             pcall(function() send.Interactable = false end)
-            send.BackgroundColor3 = Color3.fromRGB(95, 55, 55)
+            send.BackgroundColor3 = disabledColor
         else
             setBugReportInputEnabled(true)
             cooldownLabel.Text = "00h 00m 00s"
@@ -7805,7 +7961,7 @@ function showBugReportWindow()
             send.Active = true
             send.AutoButtonColor = true
             pcall(function() send.Interactable = true end)
-            send.BackgroundColor3 = Color3.fromRGB(255, 193, 7)
+            send.BackgroundColor3 = accent
         end
         return true
     end
@@ -7819,7 +7975,7 @@ function showBugReportWindow()
         -- Apply the lock before any validation or HTTP work, then return control to the UI.
         send.Active = false
         send.AutoButtonColor = false
-        send.BackgroundColor3 = Color3.fromRGB(95, 55, 55)
+        send.BackgroundColor3 = disabledColor
         setBugReportInputEnabled(false)
         suggestionTab.Active = false
         bugTab.Active = false
@@ -7828,7 +7984,7 @@ function showBugReportWindow()
             suggestionTab.Interactable = false
             bugTab.Interactable = false
         end)
-        status.TextColor3 = Color3.fromRGB(190, 191, 200)
+        status.TextColor3 = dimText
         status.Text = emotesDarkBugText("sending")
 
         task.defer(function()
@@ -7862,8 +8018,13 @@ function showBugReportWindow()
                     status.TextColor3 = Color3.fromRGB(160, 220, 170)
                     local sentKey = reportType == "suggestion" and "suggestionSent" or "sent"
                     local notifyKey = reportType == "suggestion" and "suggestionSentNotify" or "sentNotify"
-                    status.Text = emotesDarkBugText(sentKey, tostring(result))
+                    status.Text = "✓ " .. emotesDarkBugText(sentKey, tostring(result))
                     notifyBugReport(reportType == "suggestion" and "Dark | Suggestion" or "Dark | Bug report", emotesDarkBugText(notifyKey))
+                    drafts[reportType] = ""
+                    if currentReportType == reportType then
+                        textBox.Text = ""
+                        refreshCounter()
+                    end
                 else
                     status.TextColor3 = Color3.fromRGB(255, 150, 150)
                     status.Text = tostring(result)
