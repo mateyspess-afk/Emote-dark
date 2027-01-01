@@ -3010,6 +3010,13 @@ task.spawn(function()
     local sessionId = httpService:GenerateGUID(false)
     local startedAt = os.time()
     local lastAnnouncementId = nil
+    local heartbeatGameName = ""
+    task.spawn(function()
+        local ok, info = pcall(function()
+            return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId)
+        end)
+        if ok and info and info.Name then heartbeatGameName = tostring(info.Name):sub(1, 80) end
+    end)
     -- Anti-duplication: remember notices already shown, even after rejoin/re-execute.
     local seenNoticeIds = {}
     pcall(function()
@@ -3206,6 +3213,7 @@ task.spawn(function()
                         startedAt = startedAt,
                         script = "Emote-dark",
                         lastNoticeId = lastAnnouncementId,
+                        gameName = heartbeatGameName,
                     }),
                 })
             end)
