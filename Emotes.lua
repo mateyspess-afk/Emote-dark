@@ -947,13 +947,13 @@ emotesDarkUpdateConfirmed = false
 emotesDarkCreditsConfirmed = false
 
 UPDATE_INFO_ITEMS = {
-    { kind = "ADD", key = "keySystem" },
+    { kind = "ADD", key = "ownerNotification" },
+    { kind = "ADD", key = "rejoinAll" },
+    { kind = "IMPROVED", key = "noticeAntiDuplication" },
+    { kind = "ADD", key = "keyWindowDisabled" },
     { kind = "ADD", key = "anoNovo2027" },
     { kind = "ADD", key = "musicFavoritesQueue" },
     { kind = "IMPROVED", key = "musicControls" },
-    { kind = "IMPROVED", key = "bugSuggestionWindow" },
-    { kind = "REMOVED", key = "countdown2027" },
-    { kind = "REMOVED", key = "loadingScreenForNow" },
 }
 
 UPDATE_INFO_TRANSLATIONS = {
@@ -963,13 +963,13 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continue",
         prefixes = { ADD = "+ Added:", FIXED = "✓ Fixed:", IMPROVED = "↑ Improved:", REMOVED = "− Removed:" },
         items = {
-            keySystem = "Added the 24-hour key system with a personalized key window in your theme, saved key on the device, online translation and fallbacks for paste, copy and connection",
-            anoNovo2027 = "Added the Ano Novo 2027 theme with a midnight blue-black background, gold details; Halloween decorations now appear only in the Halloween theme",
+            ownerNotification = "Added the new owner notification: a themed Emote Dark card that slides in from the top with title, close button and a time bar",
+            rejoinAll = "Added Rejoin All: when the owner updates the script, everyone rejoins and the new version runs by itself",
+            noticeAntiDuplication = "Improved notices with anti-duplication: the same notice never shows twice, even after rejoining or re-executing",
+            keyWindowDisabled = "The key window is temporarily disabled; the script opens directly for everyone",
+            anoNovo2027 = "Added the Ano Novo 2027 theme with a midnight blue-black background and gold details",
             musicFavoritesQueue = "Added music favorites, a history of the last 30 tracks and a queue with Previous/Next controls",
-            musicControls = "Improved the music player with a Play button beside + Queue, ID verification, repeat and shuffle, a 0.50x-2.00x speed slider, saved volume/bass/speed and a Restore defaults button",
-            bugSuggestionWindow = "Improved the bug report and suggestions window with a themed look, Suggestions/Bug tabs, a character counter, a Clear button and a separate draft for each tab",
-            countdown2027 = "Removed the 2027 countdown from the bottom corner",
-            loadingScreenForNow = "Temporarily removed the loading screen; the script now opens directly",
+            musicControls = "Improved the music player with Play beside + Queue, repeat and shuffle, speed slider, saved settings and Restore defaults",
         },
     },
     pt = {
@@ -978,13 +978,13 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Adicionado:", FIXED = "✓ Corrigido:", IMPROVED = "↑ Melhorado:", REMOVED = "− Removido:" },
         items = {
-            keySystem = "Adicionado o sistema de key de 24 horas, com janela de key personalizada no seu tema, key salva no aparelho, tradução online e reservas para colar, copiar e conexão",
-            anoNovo2027 = "Adicionado o tema Ano Novo 2027, com fundo preto azulado de meia-noite, detalhes dourados; as decorações de Halloween agora aparecem só no tema Halloween",
+            ownerNotification = "Adicionada a nova notificação do dono: janelinha do Emote Dark no seu tema, descendo do topo com título, botão de fechar e barrinha de tempo",
+            rejoinAll = "Adicionado o Rejoin Todos: quando o dono atualizar o script, todo mundo rejoins e a versão nova executa sozinha",
+            noticeAntiDuplication = "Melhorados os avisos com anti-duplicação: o mesmo aviso nunca aparece duas vezes, nem depois de rejoins ou reexecutar",
+            keyWindowDisabled = "A janela de key está desativada por enquanto; o script abre direto pra todo mundo",
+            anoNovo2027 = "Adicionado o tema Ano Novo 2027, com fundo preto azulado de meia-noite e detalhes dourados",
             musicFavoritesQueue = "Adicionados favoritos de música, histórico das últimas 30 músicas e fila com botões Anterior/Próxima",
-            musicControls = "Melhorado o player de música com botão Tocar ao lado do + Fila, verificação do ID, repetir e aleatório, slider de velocidade de 0,50x a 2,00x, volume/grave/velocidade salvos e botão Restaurar padrão",
-            bugSuggestionWindow = "Melhorada a janela de report bug e sugestões, com visual no tema, abas de Sugestões/Bugs, contador de caracteres, botão Limpar e rascunho separado por aba",
-            countdown2027 = "Removida a contagem regressiva para 2027 do canto inferior",
-            loadingScreenForNow = "Removida temporariamente a tela de carregamento; o script agora abre direto",
+            musicControls = "Melhorado o player de música com botão Tocar ao lado do + Fila, repetir e aleatório, slider de velocidade, ajustes salvos e Restaurar padrão",
         },
     },
     es = {
@@ -993,13 +993,13 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Añadido:", FIXED = "✓ Corregido:", IMPROVED = "↑ Mejorado:", REMOVED = "− Eliminado:" },
         items = {
-            keySystem = "Añadido el sistema de key de 24 horas, con ventana de key personalizada en tu tema, key guardada en el dispositivo, traducción en línea y alternativas para pegar, copiar y conexión",
-            anoNovo2027 = "Añadido el tema Ano Novo 2027, con fondo negro azulado de medianoche, detalles dorados; las decoraciones de Halloween ahora aparecen solo en el tema Halloween",
+            ownerNotification = "Añadida la nueva notificación del dueño: ventana de Emote Dark en tu tema, bajando desde arriba con título, botón de cerrar y barra de tiempo",
+            rejoinAll = "Añadido Rejoin Todos: cuando el dueño actualice el script, todos vuelven a entrar y la versión nueva se ejecuta sola",
+            noticeAntiDuplication = "Mejorados los avisos con anti-duplicación: el mismo aviso nunca aparece dos veces, ni al volver a entrar o reejecutar",
+            keyWindowDisabled = "La ventana de key está desactivada por ahora; el script se abre directamente para todos",
+            anoNovo2027 = "Añadido el tema Ano Novo 2027, con fondo negro azulado de medianoche y detalles dorados",
             musicFavoritesQueue = "Añadidos favoritos de música, historial de las últimas 30 canciones y cola con botones Anterior/Siguiente",
-            musicControls = "Mejorado el reproductor de música con botón Reproducir junto a + Cola, verificación del ID, repetir y aleatorio, control de velocidad de 0,50x a 2,00x, volumen/graves/velocidad guardados y botón Restaurar valores predeterminados",
-            bugSuggestionWindow = "Mejorada la ventana de reportes y sugerencias, con aspecto temático, pestañas de Sugerencias/Bugs, contador de caracteres, botón Limpiar y borrador separado por pestaña",
-            countdown2027 = "Eliminada la cuenta regresiva para 2027 de la esquina inferior",
-            loadingScreenForNow = "Eliminada temporalmente la pantalla de carga; el script ahora se abre directamente",
+            musicControls = "Mejorado el reproductor de música con Reproducir junto a + Cola, repetir y aleatorio, velocidad, ajustes guardados y Restaurar valores",
         },
     },
 }
@@ -1206,7 +1206,7 @@ function emotesDarkAttachAutoTranslationRoot(root)
     end)
 end
 
-UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2027-01-01T21:47:00Z"
+UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2027-01-01T22:53:00Z"
 
 function emotesDarkFormatUpdateTimestamp()
     local localeId = "en-us"
