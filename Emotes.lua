@@ -3010,6 +3010,151 @@ task.spawn(function()
     local sessionId = httpService:GenerateGUID(false)
     local startedAt = os.time()
     local lastAnnouncementId = nil
+    local function showOwnerNotification(title, text, duration)
+        duration = math.clamp(tonumber(duration) or 10, 3, 60)
+        local palette = emotesDarkGetStartupModalPalette()
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "EmotesDarkOwnerNotification"
+        gui.IgnoreGuiInset = true
+        gui.ResetOnSpawn = false
+        gui.DisplayOrder = 10020
+        local parentOk = pcall(function() gui.Parent = CoreGui end)
+        if not parentOk or not gui.Parent then
+            gui.Parent = player:WaitForChild("PlayerGui")
+        end
+        for _, old in ipairs(gui.Parent:GetChildren()) do
+            if old ~= gui and old.Name == "EmotesDarkOwnerNotification" then old:Destroy() end
+        end
+        local card = Instance.new("Frame")
+        card.Name = "Card"
+        card.AnchorPoint = Vector2.new(0.5, 0)
+        card.Position = UDim2.new(0.5, 0, 0, -140)
+        card.Size = UDim2.fromOffset(380, 104)
+        card.BackgroundColor3 = palette.background
+        card.BackgroundTransparency = 0.05
+        card.BorderSizePixel = 0
+        card.Active = true
+        card.Parent = gui
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 16)
+        corner.Parent = card
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = palette.accent
+        stroke.Thickness = 2
+        stroke.Parent = card
+        local gradient = Instance.new("UIGradient")
+        gradient.Color = ColorSequence.new(palette.background, palette.panel or palette.background)
+        gradient.Rotation = 90
+        gradient.Parent = card
+        local fitScale = Instance.new("UIScale")
+        fitScale.Parent = card
+        local camera = workspace.CurrentCamera
+        if camera and camera.ViewportSize.X < 420 then
+            fitScale.Scale = math.max(0.6, (camera.ViewportSize.X - 24) / 380)
+        end
+        local icon = Instance.new("TextLabel")
+        icon.Size = UDim2.fromOffset(40, 40)
+        icon.Position = UDim2.fromOffset(14, 14)
+        icon.BackgroundColor3 = palette.accent
+        icon.Text = "📣"
+        icon.TextSize = 20
+        icon.Font = Enum.Font.GothamBold
+        icon.Parent = card
+        local iconCorner = Instance.new("UICorner")
+        iconCorner.CornerRadius = UDim.new(1, 0)
+        iconCorner.Parent = icon
+        local titleLabel = Instance.new("TextLabel")
+        titleLabel.Position = UDim2.fromOffset(64, 12)
+        titleLabel.Size = UDim2.new(1, -104, 0, 24)
+        titleLabel.BackgroundTransparency = 1
+        titleLabel.Text = tostring(title or "Emote Dark")
+        titleLabel.TextColor3 = palette.accent
+        titleLabel.Font = Enum.Font.GothamBlack
+        titleLabel.TextSize = 17
+        titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+        titleLabel.TextTruncate = Enum.TextTruncate.AtEnd
+        titleLabel.Parent = card
+        local bodyLabel = Instance.new("TextLabel")
+        bodyLabel.Position = UDim2.fromOffset(64, 38)
+        bodyLabel.Size = UDim2.new(1, -82, 0, 52)
+        bodyLabel.BackgroundTransparency = 1
+        bodyLabel.Text = tostring(text or "")
+        bodyLabel.TextColor3 = palette.text
+        bodyLabel.Font = Enum.Font.Gotham
+        bodyLabel.TextSize = 14
+        bodyLabel.TextWrapped = true
+        bodyLabel.TextXAlignment = Enum.TextXAlignment.Left
+        bodyLabel.TextYAlignment = Enum.TextYAlignment.Top
+        bodyLabel.Parent = card
+        local closeButton = Instance.new("TextButton")
+        closeButton.AnchorPoint = Vector2.new(1, 0)
+        closeButton.Position = UDim2.new(1, -10, 0, 10)
+        closeButton.Size = UDim2.fromOffset(28, 28)
+        closeButton.BackgroundTransparency = 1
+        closeButton.Text = "×"
+        closeButton.TextColor3 = palette.text
+        closeButton.Font = Enum.Font.GothamBold
+        closeButton.TextSize = 22
+        closeButton.Parent = card
+        local progressBack = Instance.new("Frame")
+        progressBack.Position = UDim2.new(0, 14, 1, -10)
+        progressBack.Size = UDim2.new(1, -28, 0, 4)
+        progressBack.BackgroundColor3 = palette.panel or palette.background
+        progressBack.BorderSizePixel = 0
+        progressBack.Parent = card
+        local progressCorner = Instance.new("UICorner")
+        progressCorner.CornerRadius = UDim.new(1, 0)
+        progressCorner.Parent = progressBack
+        local progress = Instance.new("Frame")
+        progress.Size = UDim2.fromScale(1, 1)
+        progress.BackgroundColor3 = palette.accent
+        progress.BorderSizePixel = 0
+        progress.Parent = progressBack
+        local progressFillCorner = Instance.new("UICorner")
+        progressFillCorner.CornerRadius = UDim.new(1, 0)
+        progressFillCorner.Parent = progress
+        local closed = false
+        local function closeNotification()
+            if closed then return end
+            closed = true
+            TweenService:Create(card, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+                Position = UDim2.new(0.5, 0, 0, -140),
+            }):Play()
+            task.delay(0.4, function() gui:Destroy() end)
+        end
+        closeButton.MouseButton1Click:Connect(closeNotification)
+        closeButton.Activated:Connect(closeNotification)
+        TweenService:Create(card, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Position = UDim2.new(0.5, 0, 0, 18),
+        }):Play()
+        TweenService:Create(progress, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
+            Size = UDim2.fromScale(0, 1),
+        }):Play()
+        task.delay(duration, closeNotification)
+    end
+    local lastRejoinId = nil
+    local function handleRejoinAll(rejoin)
+        if type(rejoin) ~= "table" or not rejoin.id or rejoin.id == lastRejoinId then return end
+        lastRejoinId = rejoin.id
+        if tonumber(rejoin.at) and tonumber(rejoin.at) < startedAt - 5 then return end
+        showOwnerNotification("Emote Dark", "Atualizando o script… rejoins em instantes!", 6)
+        local loader = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/mateyspess-afk/Emote-dark/main/Emotes.lua?v="..tostring(os.time())))()'
+        local env = emotesDarkExecutorEnv()
+        local queueFn = queue_on_teleport or (env and env.queue_on_teleport) or (syn and syn.queue_on_teleport)
+        if type(queueFn) == "function" then
+            pcall(queueFn, loader)
+        end
+        task.delay(2, function()
+            local teleportService = game:GetService("TeleportService")
+            local ok = false
+            if game.JobId and game.JobId ~= "" then
+                ok = pcall(function() teleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, player) end)
+            end
+            if not ok then
+                pcall(function() teleportService:Teleport(game.PlaceId, player) end)
+            end
+        end)
+    end
     while true do
         local requestFn = emotesDarkGetRequest()
         if type(requestFn) == "function" then
@@ -3026,6 +3171,7 @@ task.spawn(function()
                         jobId = game.JobId,
                         sessionId = sessionId,
                         startedAt = startedAt,
+                        script = "Emote-dark",
                     }),
                 })
             end)
@@ -3035,13 +3181,10 @@ task.spawn(function()
                     local decodedOk, data = pcall(function() return httpService:JSONDecode(responseBody) end)
                     if decodedOk and data and data.announcement and data.announcement.id ~= lastAnnouncementId then
                         lastAnnouncementId = data.announcement.id
-                        pcall(function()
-                            game:GetService("StarterGui"):SetCore("SendNotification", {
-                                Title = "Emote Dark",
-                                Text = tostring(data.announcement.text or ""),
-                                Duration = 8,
-                            })
-                        end)
+                        pcall(showOwnerNotification, data.announcement.title or "Emote Dark", data.announcement.text or "", data.announcement.duration or 10)
+                    end
+                    if decodedOk and data and data.rejoin then
+                        pcall(handleRejoinAll, data.rejoin)
                     end
                     if decodedOk and data and data.action == "kick" then
                         player:Kick(tostring(data.message or "Você foi removido do Emote Dark pelo dono."))
