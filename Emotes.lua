@@ -3034,6 +3034,17 @@ task.spawn(function()
     end
     local function showOwnerNotification(title, text, duration)
         duration = math.clamp(tonumber(duration) or 10, 3, 60)
+        -- Online translation: notices are written in Portuguese by the owner.
+        local noticeLanguage = emotesDarkDetectLanguage()
+        if noticeLanguage and noticeLanguage ~= "pt" then
+            local function translateNotice(value)
+                local ok, translated = pcall(emotesDarkTranslateText, tostring(value or ""), noticeLanguage)
+                if ok and type(translated) == "string" and translated ~= "" then return translated end
+                return value
+            end
+            title = translateNotice(title)
+            text = translateNotice(text)
+        end
         local palette = emotesDarkGetStartupModalPalette()
         local gui = Instance.new("ScreenGui")
         gui.Name = "EmotesDarkOwnerNotification"
