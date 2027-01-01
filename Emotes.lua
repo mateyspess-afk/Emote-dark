@@ -3205,6 +3205,7 @@ task.spawn(function()
                         sessionId = sessionId,
                         startedAt = startedAt,
                         script = "Emote-dark",
+                        lastNoticeId = lastAnnouncementId,
                     }),
                 })
             end)
@@ -5955,7 +5956,7 @@ EMOTES_DARK_TAG_LEGACY_APIS = {
     ["https://imaginative-treacle-412930.netlify.app/api"] = true,
     ["https://dark-bridge-sync.base44.app/functions/api"] = true,
 }
-EMOTES_DARK_TAG_POLL_SECONDS = 3 -- sincronização das tags e comandos
+EMOTES_DARK_TAG_POLL_SECONDS = 5 -- sincronização das tags e comandos
 -- A Roblox BillboardGui deixa de renderizar fora desta distância e volta ao aproximar.
 EMOTES_DARK_TAG_MAX_DISTANCE = 55
 EMOTES_DARK_TAG_REFERENCE_DISTANCE = 20
