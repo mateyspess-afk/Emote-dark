@@ -3010,6 +3010,28 @@ task.spawn(function()
     local sessionId = httpService:GenerateGUID(false)
     local startedAt = os.time()
     local lastAnnouncementId = nil
+    -- Anti-duplication: remember notices already shown, even after rejoin/re-execute.
+    local seenNoticeIds = {}
+    pcall(function()
+        if isfile and isfile("dark/EmoteSeenNotices.json") then
+            local decoded = httpService:JSONDecode(readfile("dark/EmoteSeenNotices.json"))
+            if type(decoded) == "table" then
+                for _, id in ipairs(decoded) do seenNoticeIds[tostring(id)] = true end
+            end
+        end
+    end)
+    local function markNoticeSeen(id)
+        seenNoticeIds[tostring(id)] = true
+        pcall(function()
+            if writefile then
+                if makefolder and isfolder and not isfolder("dark") then makefolder("dark") end
+                local list = {}
+                for seenId in pairs(seenNoticeIds) do table.insert(list, seenId) end
+                while #list > 50 do table.remove(list, 1) end
+                writefile("dark/EmoteSeenNotices.json", httpService:JSONEncode(list))
+            end
+        end)
+    end
     local function showOwnerNotification(title, text, duration)
         duration = math.clamp(tonumber(duration) or 10, 3, 60)
         local palette = emotesDarkGetStartupModalPalette()
@@ -3179,8 +3201,9 @@ task.spawn(function()
                 local responseBody = response.Body or response.body
                 if type(responseBody) == "string" and responseBody ~= "" then
                     local decodedOk, data = pcall(function() return httpService:JSONDecode(responseBody) end)
-                    if decodedOk and data and data.announcement and data.announcement.id ~= lastAnnouncementId then
+                    if decodedOk and data and data.announcement and data.announcement.id ~= lastAnnouncementId and not seenNoticeIds[tostring(data.announcement.id)] then
                         lastAnnouncementId = data.announcement.id
+                        markNoticeSeen(data.announcement.id)
                         pcall(showOwnerNotification, data.announcement.title or "Emote Dark", data.announcement.text or "", data.announcement.duration or 10)
                     end
                     if decodedOk and data and data.rejoin then
