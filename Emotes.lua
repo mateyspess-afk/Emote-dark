@@ -2995,10 +2995,12 @@ local function emotesDarkWaitForKey()
     return unlocked
 end
 
-if not emotesDarkWaitForKey() then
-    _G.EmotesGUIRunning = false
-    return
-end
+-- Key window temporarily disabled at the owner's request: script opens directly.
+-- To re-enable, restore the emotesDarkWaitForKey() gate below.
+-- if not emotesDarkWaitForKey() then
+--     _G.EmotesGUIRunning = false
+--     return
+-- end
 
 -- Owner panel heartbeat: presence, execution counting and kick/ban enforcement.
 task.spawn(function()
