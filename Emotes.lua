@@ -5949,13 +5949,13 @@ end
 
 -- Presença compartilhada: só jogadores que registraram esta execução recebem a nametag.
 EMOTES_DARK_TAG_API_ENV_NAME = "EMOTES_DARK_PRESENCE_API"
-EMOTES_DARK_TAG_DEFAULT_API = "https://emotes-bridge-sync.lovable.app/api"
+EMOTES_DARK_TAG_DEFAULT_API = "https://emote-dark-keys.mateus-emote-dark.workers.dev/api"
 EMOTES_DARK_TAG_LEGACY_APIS = {
     ["https://emotes-dark-presence-bridge--pega123.replit.app/api"] = true,
     ["https://imaginative-treacle-412930.netlify.app/api"] = true,
     ["https://dark-bridge-sync.base44.app/functions/api"] = true,
 }
-EMOTES_DARK_TAG_POLL_SECONDS = 0.5 -- sincronização rápida do kick e das tags
+EMOTES_DARK_TAG_POLL_SECONDS = 3 -- sincronização das tags e comandos
 -- A Roblox BillboardGui deixa de renderizar fora desta distância e volta ao aproximar.
 EMOTES_DARK_TAG_MAX_DISTANCE = 55
 EMOTES_DARK_TAG_REFERENCE_DISTANCE = 20
