@@ -1532,6 +1532,37 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
         end
     end
 
+    local function emotesDarkFitStartupModal(gui, modal, baseWidth, baseHeight)
+        modal.Size = UDim2.fromOffset(baseWidth, baseHeight)
+        local scale = Instance.new("UIScale")
+        scale.Name = "ResponsiveScale"
+        scale.Parent = modal
+        local function fit()
+            if not gui.Parent then return end
+            local viewport = gui.AbsoluteSize
+            local camera = workspace.CurrentCamera
+            if camera and camera.ViewportSize.X > 0 and camera.ViewportSize.Y > 0 then
+                viewport = camera.ViewportSize
+            end
+            if viewport.X <= 0 or viewport.Y <= 0 then return end
+            local margin = 24
+            scale.Scale = math.min(1, (viewport.X - margin) / baseWidth, (viewport.Y - margin) / baseHeight)
+        end
+        fit()
+        task.defer(fit)
+        local connections = {}
+        table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit))
+        local camera = workspace.CurrentCamera
+        if camera then
+            table.insert(connections, camera:GetPropertyChangedSignal("ViewportSize"):Connect(fit))
+        end
+        return function()
+            for _, connection in ipairs(connections) do
+                pcall(function() connection:Disconnect() end)
+            end
+        end
+    end
+
     function showCreditsWindow()
     local currentTranslation = getCreditsTranslation(emotesDarkDetectLanguage())
     local palette = emotesDarkGetStartupModalPalette()
@@ -1573,17 +1604,14 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
     modal.Name = "CreditsCard"
     modal.AnchorPoint = Vector2.new(0.5, 0.5)
     modal.Position = UDim2.fromScale(0.5, 0.5)
-    modal.Size = UDim2.new(0.86, 0, 0, 420)
+    modal.Size = UDim2.fromOffset(520, 420)
     modal.BackgroundColor3 = palette.background
     modal.BackgroundTransparency = 1
     modal.BorderSizePixel = 0
     modal.ClipsDescendants = true
     modal.Parent = gui
 
-    local sizeConstraint = Instance.new("UISizeConstraint")
-    sizeConstraint.MinSize = Vector2.new(300, 380)
-    sizeConstraint.MaxSize = Vector2.new(520, 450)
-    sizeConstraint.Parent = modal
+    local stopModalFit = emotesDarkFitStartupModal(gui, modal, 520, 420)
 
     local modalCorner = Instance.new("UICorner")
     modalCorner.CornerRadius = UDim.new(0, (isHalloweenTheme or palette.name == "Ano Novo 2027") and 16 or 0)
@@ -1814,6 +1842,7 @@ function emotesDarkStartModalBorderAnimation(stroke, palette)
     local function closeCredits()
         if closed then return end
         closed = true
+        if stopModalFit then stopModalFit() end
         emotesDarkStopModalBorderAnimation(borderAnimation)
         if inputConnection then inputConnection:Disconnect() end
         if sharedEnv and sharedEnv.EmotesDarkCreditsInputConnection == inputConnection then
@@ -1962,17 +1991,14 @@ function showUpdateInfoWindow()
     modal.Name = "UpdateCard"
     modal.AnchorPoint = Vector2.new(0.5, 0.5)
     modal.Position = UDim2.fromScale(0.5, 0.5)
-    modal.Size = UDim2.new(0.86, 0, 0, 360)
+    modal.Size = UDim2.fromOffset(520, 360)
     modal.BackgroundColor3 = palette.background
     modal.BackgroundTransparency = 1
     modal.BorderSizePixel = 0
     modal.ClipsDescendants = isHalloweenTheme
     modal.Parent = gui
 
-    local sizeConstraint = Instance.new("UISizeConstraint")
-    sizeConstraint.MinSize = Vector2.new(300, 340)
-    sizeConstraint.MaxSize = Vector2.new(520, 390)
-    sizeConstraint.Parent = modal
+    local stopModalFit = emotesDarkFitStartupModal(gui, modal, 520, 360)
 
     local modalCorner = Instance.new("UICorner")
     modalCorner.CornerRadius = UDim.new(0, (isHalloweenTheme or palette.name == "Ano Novo 2027") and 16 or 0)
@@ -2154,6 +2180,7 @@ function showUpdateInfoWindow()
             emotesDarkUpdateConfirmed = true
         end
         closed = true
+        if stopModalFit then stopModalFit() end
         emotesDarkStopModalBorderAnimation(borderAnimation)
         if inputConnection then inputConnection:Disconnect() end
         if sharedEnv and sharedEnv.EmotesDarkUpdateInfoInputConnection == inputConnection then
