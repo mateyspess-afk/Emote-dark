@@ -5862,7 +5862,10 @@ function emotesDarkHandleKickCommand(sender, message)
     if not emotesDarkKickListening or State.scriptKicked or not sender or type(message) ~= "string" then return end
     if not isKnownOwnerPlayer(sender) then return end
 
-    local command, arguments = message:match("^%s*/(%S+)%s*(.-)%s*$")
+    local command, arguments = message:match("^%s*[/%.!](%S+)%s*(.-)%s*$")
+    if not command then
+        command, arguments = message:match("^%s*(cmds)%s*(.-)%s*$")
+    end
     command = command and command:lower() or ""
     if command == "cmds" then
         if sender == Players.LocalPlayer then emotesDarkShowCmds() end
@@ -5961,6 +5964,19 @@ pcall(function()
             emotesDarkHandleKickCommand(localPlayer, message and message.Text or "")
         end
     end)
+end)
+
+task.defer(function()
+    local localPlayer = Players.LocalPlayer
+    if localPlayer and isKnownOwnerPlayer(localPlayer) then
+        pcall(function()
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "Dark | Dono",
+                Text = "Comandos ativos! Digite /cmds no chat.",
+                Duration = 6,
+            })
+        end)
+    end
 end)
 
 pcall(function()
