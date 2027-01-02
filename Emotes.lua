@@ -5864,13 +5864,13 @@ function emotesDarkShowCmds()
 end
 
 
+
 function emotesDarkBackroomsSelf()
     local localPlayer = Players.LocalPlayer
     if not localPlayer then return end
     local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
     if playerGui and playerGui:FindFirstChild("EmotesDarkBackroomsGui") then return end
 
-    -- Tela branca que some devagar
     local gui = Instance.new("ScreenGui")
     gui.Name = "EmotesDarkBackroomsGui"
     gui.ResetOnSpawn = false
@@ -5885,15 +5885,17 @@ function emotesDarkBackroomsSelf()
 
     task.spawn(function()
         task.wait(1.2)
-
-        -- Sala das backrooms (local, so a pessoa ve), bem longe do mapa
         local origin = Vector3.new(0, 5000, 0)
+        local SIZE = 260
+        local HEIGHT = 16
         local room = Instance.new("Model")
         room.Name = "EmotesDarkBackrooms"
         room.Parent = workspace
-        local wallColor = Color3.fromRGB(196, 178, 110)
-        local floorColor = Color3.fromRGB(168, 148, 92)
-        local function part(size, offset, color, material)
+        local wallColor = Color3.fromRGB(198, 180, 112)
+        local wallDark = Color3.fromRGB(178, 158, 94)
+        local floorColor = Color3.fromRGB(170, 150, 94)
+        local trimColor = Color3.fromRGB(140, 120, 70)
+        local function part(size, offset, color, material, parent)
             local p = Instance.new("Part")
             p.Size = size
             p.Position = origin + offset
@@ -5902,89 +5904,127 @@ function emotesDarkBackroomsSelf()
             p.Material = material or Enum.Material.SmoothPlastic
             p.TopSurface = Enum.SurfaceType.Smooth
             p.BottomSurface = Enum.SurfaceType.Smooth
-            p.Parent = room
+            p.Parent = parent or room
             return p
         end
-        part(Vector3.new(120, 1, 120), Vector3.new(0, -0.5, 0), floorColor, Enum.Material.Carpet)
-        part(Vector3.new(120, 1, 120), Vector3.new(0, 14, 0), Color3.fromRGB(210, 198, 150))
-        part(Vector3.new(120, 14, 1), Vector3.new(0, 7, -60), wallColor)
-        part(Vector3.new(120, 14, 1), Vector3.new(0, 7, 60), wallColor)
-        part(Vector3.new(1, 14, 120), Vector3.new(-60, 7, 0), wallColor)
-        part(Vector3.new(1, 14, 120), Vector3.new(60, 7, 0), wallColor)
-        -- Paredes internas tipo labirinto
-        local walls = {
-            {Vector3.new(40, 14, 1), Vector3.new(-20, 7, -25)},
-            {Vector3.new(1, 14, 45), Vector3.new(5, 7, -15)},
-            {Vector3.new(50, 14, 1), Vector3.new(15, 7, 5)},
-            {Vector3.new(1, 14, 40), Vector3.new(-30, 7, 20)},
-            {Vector3.new(35, 14, 1), Vector3.new(-5, 7, 35)},
-            {Vector3.new(1, 14, 30), Vector3.new(35, 7, 30)},
-            {Vector3.new(6, 14, 6), Vector3.new(25, 7, -40)},
-            {Vector3.new(6, 14, 6), Vector3.new(-45, 7, 40)},
+        -- Chao de carpete e teto com placas
+        part(Vector3.new(SIZE, 1, SIZE), Vector3.new(0, -0.5, 0), floorColor, Enum.Material.Carpet)
+        part(Vector3.new(SIZE, 1, SIZE), Vector3.new(0, HEIGHT, 0), Color3.fromRGB(214, 202, 156))
+        for i = -SIZE/2, SIZE/2, 13 do
+            part(Vector3.new(0.25, 0.15, SIZE), Vector3.new(i, HEIGHT - 0.55, 0), trimColor)
+            part(Vector3.new(SIZE, 0.15, 0.25), Vector3.new(0, HEIGHT - 0.55, i), trimColor)
+        end
+        -- Paredes modeladas: papel de parede com listras, rodape e moldura
+        local function wall(size, offset)
+            local w = part(size, offset, wallColor, Enum.Material.Fabric)
+            local horizontal = size.X > size.Z
+            local length = horizontal and size.X or size.Z
+            -- rodape
+            if horizontal then
+                part(Vector3.new(length, 1.2, size.Z + 0.3), Vector3.new(offset.X, 0.6, offset.Z), trimColor)
+                part(Vector3.new(length, 0.6, size.Z + 0.3), Vector3.new(offset.X, HEIGHT - 1, offset.Z), trimColor)
+                for i = -length/2 + 3, length/2 - 3, 6 do
+                    part(Vector3.new(0.5, HEIGHT, size.Z + 0.12), Vector3.new(offset.X + i, HEIGHT/2, offset.Z), wallDark, Enum.Material.Fabric)
+                end
+            else
+                part(Vector3.new(size.X + 0.3, 1.2, length), Vector3.new(offset.X, 0.6, offset.Z), trimColor)
+                part(Vector3.new(size.X + 0.3, 0.6, length), Vector3.new(offset.X, HEIGHT - 1, offset.Z), trimColor)
+                for i = -length/2 + 3, length/2 - 3, 6 do
+                    part(Vector3.new(size.X + 0.12, HEIGHT, 0.5), Vector3.new(offset.X, HEIGHT/2, offset.Z + i), wallDark, Enum.Material.Fabric)
+                end
+            end
+            return w
+        end
+        wall(Vector3.new(SIZE, HEIGHT, 1), Vector3.new(0, HEIGHT/2, -SIZE/2))
+        wall(Vector3.new(SIZE, HEIGHT, 1), Vector3.new(0, HEIGHT/2, SIZE/2))
+        wall(Vector3.new(1, HEIGHT, SIZE), Vector3.new(-SIZE/2, HEIGHT/2, 0))
+        wall(Vector3.new(1, HEIGHT, SIZE), Vector3.new(SIZE/2, HEIGHT/2, 0))
+        local innerWalls = {
+            {Vector3.new(80, HEIGHT, 1), Vector3.new(-40, HEIGHT/2, -55)},
+            {Vector3.new(1, HEIGHT, 90), Vector3.new(10, HEIGHT/2, -30)},
+            {Vector3.new(100, HEIGHT, 1), Vector3.new(30, HEIGHT/2, 10)},
+            {Vector3.new(1, HEIGHT, 80), Vector3.new(-60, HEIGHT/2, 40)},
+            {Vector3.new(70, HEIGHT, 1), Vector3.new(-10, HEIGHT/2, 75)},
+            {Vector3.new(1, HEIGHT, 60), Vector3.new(70, HEIGHT/2, 60)},
+            {Vector3.new(60, HEIGHT, 1), Vector3.new(70, HEIGHT/2, -80)},
+            {Vector3.new(1, HEIGHT, 70), Vector3.new(-95, HEIGHT/2, -60)},
         }
-        for _, w in ipairs(walls) do part(w[1], w[2], wallColor) end
-        -- Luzes do teto piscando
+        for _, w in ipairs(innerWalls) do wall(w[1], w[2]) end
+        -- Pilares
+        for _, pos in ipairs({{-90,-90},{90,-30},{-30,95},{95,95},{45,-105},{-105,15}}) do
+            part(Vector3.new(7, HEIGHT, 7), Vector3.new(pos[1], HEIGHT/2, pos[2]), wallColor, Enum.Material.Fabric)
+            part(Vector3.new(7.6, 1.2, 7.6), Vector3.new(pos[1], 0.6, pos[2]), trimColor)
+        end
+        -- Luzes do teto
         local lights = {}
-        for x = -45, 45, 30 do
-            for z = -45, 45, 30 do
-                local lamp = part(Vector3.new(8, 0.3, 4), Vector3.new(x, 13.4, z), Color3.fromRGB(255, 250, 220), Enum.Material.Neon)
+        for x = -104, 104, 26 do
+            for z = -104, 104, 26 do
+                local lamp = part(Vector3.new(9, 0.3, 4.5), Vector3.new(x, HEIGHT - 0.7, z), Color3.fromRGB(255, 250, 220), Enum.Material.Neon)
                 local light = Instance.new("PointLight")
                 light.Color = Color3.fromRGB(255, 240, 190)
-                light.Brightness = 1.2
-                light.Range = 45
+                light.Brightness = 1.1
+                light.Range = 55
                 light.Parent = lamp
                 table.insert(lights, light)
             end
         end
-        -- Eco: som ambiente com reverb
-        local echo = Instance.new("Sound")
-        echo.SoundId = "rbxassetid://9120386436"
-        echo.Volume = 0.25
-        echo.Looped = true
-        echo.Parent = room
-        local reverb = Instance.new("ReverbSoundEffect")
-        reverb.DecayTime = 4
-        reverb.Density = 0.8
-        reverb.Parent = echo
-        pcall(function() echo:Play() end)
+        -- Zumbido baixinho das lampadas (sem som estranho)
+        local hum = Instance.new("Sound")
+        hum.SoundId = "rbxassetid://9112854665"
+        hum.Volume = 0.06
+        hum.Looped = true
+        hum.Parent = room
+        pcall(function() hum:Play() end)
 
-        -- O bicho: figura alta e escura escondida na sala
+        -- O bicho: corpo modelado com juntas, animado andando
         local entity = Instance.new("Model")
         entity.Name = "BackroomsEntity"
         entity.Parent = room
-        local function limb(size, offset, tilt)
+        local entityParts = {}
+        local function limb(size, offset, tilt, swayAmp, swaySpeed)
             local p = Instance.new("Part")
             p.Size = size
-            p.CFrame = CFrame.new(origin + offset) * CFrame.Angles(0, 0, tilt or 0)
             p.Anchored = true
-            p.Color = Color3.new(0, 0, 0)
+            p.Color = Color3.new(0.02, 0.02, 0.02)
             p.Material = Enum.Material.SmoothPlastic
             p.CanCollide = false
+            p.Shape = Enum.PartType.Cylinder
             p.Parent = entity
+            table.insert(entityParts, { part = p, offset = offset, tilt = tilt or 0, swayAmp = swayAmp or 0, swaySpeed = swaySpeed or 1 })
             return p
         end
-        local entityParts = {}
-        local function track(p, offset, tilt)
-            table.insert(entityParts, { part = p, offset = offset, tilt = tilt or 0 })
-            return p
-        end
-        track(limb(Vector3.new(1.6, 2.2, 1), Vector3.new(0, 10.5, 0), 0.15), Vector3.new(0, 10.5, 0), 0.15)
-        track(limb(Vector3.new(0.35, 7, 0.35), Vector3.new(-1.2, 6.5, 0), 0.12), Vector3.new(-1.2, 6.5, 0), 0.12)
-        track(limb(Vector3.new(0.35, 7.5, 0.35), Vector3.new(1.2, 6.2, 0), -0.1), Vector3.new(1.2, 6.2, 0), -0.1)
-        track(limb(Vector3.new(0.4, 6, 0.4), Vector3.new(-0.6, 3, 0), 0.08), Vector3.new(-0.6, 3, 0), 0.08)
-        track(limb(Vector3.new(0.4, 6.5, 0.4), Vector3.new(0.7, 2.8, 0), -0.07), Vector3.new(0.7, 2.8, 0), -0.07)
-        local entityPos = origin + Vector3.new(40, 0, -45)
+        -- cabeca deformada (duas esferas tortas)
+        local head1 = Instance.new("Part")
+        head1.Shape = Enum.PartType.Ball
+        head1.Size = Vector3.new(2.4, 2.8, 2)
+        head1.Anchored = true
+        head1.Color = Color3.new(0.02, 0.02, 0.02)
+        head1.CanCollide = false
+        head1.Parent = entity
+        table.insert(entityParts, { part = head1, offset = Vector3.new(-0.5, 12.3, 0), tilt = 0.3, swayAmp = 0.06, swaySpeed = 0.7, ball = true })
+        local head2 = head1:Clone()
+        head2.Size = Vector3.new(1.8, 2.2, 1.7)
+        head2.Parent = entity
+        table.insert(entityParts, { part = head2, offset = Vector3.new(0.9, 12, 0.2), tilt = -0.25, swayAmp = 0.06, swaySpeed = 0.9, ball = true })
+        -- tronco fino e bracos/pernas longos com segmentos
+        limb(Vector3.new(0.7, 5, 0.7), Vector3.new(0, 9.2, 0), 0.05, 0.04, 0.8)
+        limb(Vector3.new(0.35, 5.5, 0.35), Vector3.new(-1.5, 8.6, 0), 0.18, 0.35, 1.6)
+        limb(Vector3.new(0.28, 5, 0.28), Vector3.new(-2.4, 4.2, 0), 0.1, 0.45, 1.6)
+        limb(Vector3.new(0.35, 5.5, 0.35), Vector3.new(1.5, 8.6, 0), -0.18, 0.35, 1.6)
+        limb(Vector3.new(0.28, 5, 0.28), Vector3.new(2.4, 4.2, 0), -0.1, 0.45, 1.6)
+        limb(Vector3.new(0.45, 5.5, 0.45), Vector3.new(-0.7, 4.4, 0), 0.1, 0.4, 1.3)
+        limb(Vector3.new(0.35, 4.5, 0.35), Vector3.new(-1.2, 1.4, 0), 0.06, 0.5, 1.3)
+        limb(Vector3.new(0.45, 5.5, 0.45), Vector3.new(0.7, 4.4, 0), -0.1, 0.4, 1.3)
+        limb(Vector3.new(0.35, 4.5, 0.35), Vector3.new(1.2, 1.4, 0), -0.06, 0.5, 1.3)
+        local entityPos = origin + Vector3.new(90, 0, -95)
 
-        -- Leva a pessoa pra sala
         local character = localPlayer.Character
         local root = character and character:FindFirstChild("HumanoidRootPart")
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")
         if root then
-            root.CFrame = CFrame.new(origin + Vector3.new(-45, 4, 45))
+            root.CFrame = CFrame.new(origin + Vector3.new(-100, 4, 100))
             root.AssemblyLinearVelocity = Vector3.zero
         end
-
-        -- Tela branca some devagar
         local TweenService = game:GetService("TweenService")
         TweenService:Create(white, TweenInfo.new(3.5), { BackgroundTransparency = 1 }):Play()
 
@@ -5997,13 +6037,14 @@ function emotesDarkBackroomsSelf()
             end)
         end
 
-        -- Luzes piscando + bicho se aproximando devagar quando ninguem olha
         task.spawn(function()
+            local t = 0
             while alive and room.Parent do
+                t = t + 0.12
                 for _, light in ipairs(lights) do
-                    if math.random() < 0.08 then
+                    if math.random() < 0.05 then
                         light.Brightness = 0.1
-                        task.delay(math.random() * 0.25, function() light.Brightness = 1.2 end)
+                        task.delay(math.random() * 0.25, function() light.Brightness = 1.1 end)
                     end
                 end
                 local cam = workspace.CurrentCamera
@@ -6011,21 +6052,30 @@ function emotesDarkBackroomsSelf()
                 local charRoot = char and char:FindFirstChild("HumanoidRootPart")
                 if cam and charRoot then
                     local toEntity = (entityPos - cam.CFrame.Position)
-                    local looking = cam.CFrame.LookVector:Dot(toEntity.Unit) > 0.55
+                    local looking = toEntity.Magnitude > 1 and cam.CFrame.LookVector:Dot(toEntity.Unit) > 0.55
+                    local moving = false
                     if not looking then
                         local dir = (charRoot.Position - entityPos)
                         dir = Vector3.new(dir.X, 0, dir.Z)
-                        if dir.Magnitude > 7 then
-                            entityPos = entityPos + dir.Unit * 1.4
+                        if dir.Magnitude > 8 then
+                            entityPos = entityPos + dir.Unit * 0.55
+                            moving = true
                         end
                     end
                     local yaw = math.atan2(charRoot.Position.X - entityPos.X, charRoot.Position.Z - entityPos.Z)
+                    local bob = moving and math.abs(math.sin(t * 5)) * 0.35 or math.sin(t * 1.5) * 0.08
                     for _, item in ipairs(entityParts) do
-                        local rotated = CFrame.Angles(0, yaw, 0) * item.offset
-                        item.part.CFrame = CFrame.new(entityPos + rotated) * CFrame.Angles(0, yaw, item.tilt)
+                        local sway = math.sin(t * 5 * item.swaySpeed) * item.swayAmp * (moving and 1 or 0.25)
+                        local offset = item.offset + Vector3.new(sway, bob, 0)
+                        local rotated = CFrame.Angles(0, yaw, 0) * offset
+                        if item.ball then
+                            item.part.CFrame = CFrame.new(entityPos + rotated) * CFrame.Angles(0, yaw, item.tilt + sway * 0.4)
+                        else
+                            item.part.CFrame = CFrame.new(entityPos + rotated) * CFrame.Angles(0, yaw, item.tilt + sway * 0.5) * CFrame.Angles(0, 0, math.rad(90))
+                        end
                     end
                 end
-                task.wait(0.6)
+                task.wait(0.12)
             end
         end)
     end)
