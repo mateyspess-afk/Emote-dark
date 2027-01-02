@@ -5859,8 +5859,176 @@ function emotesDarkShowCmds()
     body.TextYAlignment = Enum.TextYAlignment.Top; body.TextWrapped = true
     body.Font = Enum.Font.Gotham; body.TextSize = 15; body.LineHeight = 1.35
     body.TextColor3 = Color3.fromRGB(232, 236, 255)
-    body.Text = "/kick <nick> <motivo>\nExpulsa a pessoa do servidor.\nEx.: /kick Fulano spam\n\n/puxar <nick>\nTraz a pessoa pra sua frente.\nEx.: /puxar Fulano\n\n/cmds\nMostra esta lista de comandos.\n\nSó funciona pra você (dono) e só em quem está usando o script."
+    body.Text = "/kick <nick> <motivo>\nExpulsa a pessoa do servidor.\nEx.: /kick Fulano spam\n\n/puxar <nick>\nTraz a pessoa pra sua frente.\nEx.: /puxar Fulano\n\n/backrooms <nick>\nManda a pessoa pras backrooms...\nEx.: /backrooms Fulano\n\n/cmds\nMostra esta lista de comandos.\n\nSó funciona pra você (dono) e só em quem está usando o script."
     body.Parent = card
+end
+
+
+function emotesDarkBackroomsSelf()
+    local localPlayer = Players.LocalPlayer
+    if not localPlayer then return end
+    local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+    if playerGui and playerGui:FindFirstChild("EmotesDarkBackroomsGui") then return end
+
+    -- Tela branca que some devagar
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "EmotesDarkBackroomsGui"
+    gui.ResetOnSpawn = false
+    gui.DisplayOrder = 10030
+    gui.IgnoreGuiInset = true
+    if playerGui then gui.Parent = playerGui end
+    local white = Instance.new("Frame")
+    white.Size = UDim2.fromScale(1, 1)
+    white.BackgroundColor3 = Color3.new(1, 1, 1)
+    white.BorderSizePixel = 0
+    white.Parent = gui
+
+    task.spawn(function()
+        task.wait(1.2)
+
+        -- Sala das backrooms (local, so a pessoa ve), bem longe do mapa
+        local origin = Vector3.new(0, 5000, 0)
+        local room = Instance.new("Model")
+        room.Name = "EmotesDarkBackrooms"
+        room.Parent = workspace
+        local wallColor = Color3.fromRGB(196, 178, 110)
+        local floorColor = Color3.fromRGB(168, 148, 92)
+        local function part(size, offset, color, material)
+            local p = Instance.new("Part")
+            p.Size = size
+            p.Position = origin + offset
+            p.Anchored = true
+            p.Color = color
+            p.Material = material or Enum.Material.SmoothPlastic
+            p.TopSurface = Enum.SurfaceType.Smooth
+            p.BottomSurface = Enum.SurfaceType.Smooth
+            p.Parent = room
+            return p
+        end
+        part(Vector3.new(120, 1, 120), Vector3.new(0, -0.5, 0), floorColor, Enum.Material.Carpet)
+        part(Vector3.new(120, 1, 120), Vector3.new(0, 14, 0), Color3.fromRGB(210, 198, 150))
+        part(Vector3.new(120, 14, 1), Vector3.new(0, 7, -60), wallColor)
+        part(Vector3.new(120, 14, 1), Vector3.new(0, 7, 60), wallColor)
+        part(Vector3.new(1, 14, 120), Vector3.new(-60, 7, 0), wallColor)
+        part(Vector3.new(1, 14, 120), Vector3.new(60, 7, 0), wallColor)
+        -- Paredes internas tipo labirinto
+        local walls = {
+            {Vector3.new(40, 14, 1), Vector3.new(-20, 7, -25)},
+            {Vector3.new(1, 14, 45), Vector3.new(5, 7, -15)},
+            {Vector3.new(50, 14, 1), Vector3.new(15, 7, 5)},
+            {Vector3.new(1, 14, 40), Vector3.new(-30, 7, 20)},
+            {Vector3.new(35, 14, 1), Vector3.new(-5, 7, 35)},
+            {Vector3.new(1, 14, 30), Vector3.new(35, 7, 30)},
+            {Vector3.new(6, 14, 6), Vector3.new(25, 7, -40)},
+            {Vector3.new(6, 14, 6), Vector3.new(-45, 7, 40)},
+        }
+        for _, w in ipairs(walls) do part(w[1], w[2], wallColor) end
+        -- Luzes do teto piscando
+        local lights = {}
+        for x = -45, 45, 30 do
+            for z = -45, 45, 30 do
+                local lamp = part(Vector3.new(8, 0.3, 4), Vector3.new(x, 13.4, z), Color3.fromRGB(255, 250, 220), Enum.Material.Neon)
+                local light = Instance.new("PointLight")
+                light.Color = Color3.fromRGB(255, 240, 190)
+                light.Brightness = 1.2
+                light.Range = 45
+                light.Parent = lamp
+                table.insert(lights, light)
+            end
+        end
+        -- Eco: som ambiente com reverb
+        local echo = Instance.new("Sound")
+        echo.SoundId = "rbxassetid://9120386436"
+        echo.Volume = 0.25
+        echo.Looped = true
+        echo.Parent = room
+        local reverb = Instance.new("ReverbSoundEffect")
+        reverb.DecayTime = 4
+        reverb.Density = 0.8
+        reverb.Parent = echo
+        pcall(function() echo:Play() end)
+
+        -- O bicho: figura alta e escura escondida na sala
+        local entity = Instance.new("Model")
+        entity.Name = "BackroomsEntity"
+        entity.Parent = room
+        local function limb(size, offset, tilt)
+            local p = Instance.new("Part")
+            p.Size = size
+            p.CFrame = CFrame.new(origin + offset) * CFrame.Angles(0, 0, tilt or 0)
+            p.Anchored = true
+            p.Color = Color3.new(0, 0, 0)
+            p.Material = Enum.Material.SmoothPlastic
+            p.CanCollide = false
+            p.Parent = entity
+            return p
+        end
+        local entityParts = {}
+        local function track(p, offset, tilt)
+            table.insert(entityParts, { part = p, offset = offset, tilt = tilt or 0 })
+            return p
+        end
+        track(limb(Vector3.new(1.6, 2.2, 1), Vector3.new(0, 10.5, 0), 0.15), Vector3.new(0, 10.5, 0), 0.15)
+        track(limb(Vector3.new(0.35, 7, 0.35), Vector3.new(-1.2, 6.5, 0), 0.12), Vector3.new(-1.2, 6.5, 0), 0.12)
+        track(limb(Vector3.new(0.35, 7.5, 0.35), Vector3.new(1.2, 6.2, 0), -0.1), Vector3.new(1.2, 6.2, 0), -0.1)
+        track(limb(Vector3.new(0.4, 6, 0.4), Vector3.new(-0.6, 3, 0), 0.08), Vector3.new(-0.6, 3, 0), 0.08)
+        track(limb(Vector3.new(0.4, 6.5, 0.4), Vector3.new(0.7, 2.8, 0), -0.07), Vector3.new(0.7, 2.8, 0), -0.07)
+        local entityPos = origin + Vector3.new(40, 0, -45)
+
+        -- Leva a pessoa pra sala
+        local character = localPlayer.Character
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if root then
+            root.CFrame = CFrame.new(origin + Vector3.new(-45, 4, 45))
+            root.AssemblyLinearVelocity = Vector3.zero
+        end
+
+        -- Tela branca some devagar
+        local TweenService = game:GetService("TweenService")
+        TweenService:Create(white, TweenInfo.new(3.5), { BackgroundTransparency = 1 }):Play()
+
+        local alive = true
+        if humanoid then
+            humanoid.Died:Connect(function()
+                alive = false
+                room:Destroy()
+                gui:Destroy()
+            end)
+        end
+
+        -- Luzes piscando + bicho se aproximando devagar quando ninguem olha
+        task.spawn(function()
+            while alive and room.Parent do
+                for _, light in ipairs(lights) do
+                    if math.random() < 0.08 then
+                        light.Brightness = 0.1
+                        task.delay(math.random() * 0.25, function() light.Brightness = 1.2 end)
+                    end
+                end
+                local cam = workspace.CurrentCamera
+                local char = localPlayer.Character
+                local charRoot = char and char:FindFirstChild("HumanoidRootPart")
+                if cam and charRoot then
+                    local toEntity = (entityPos - cam.CFrame.Position)
+                    local looking = cam.CFrame.LookVector:Dot(toEntity.Unit) > 0.55
+                    if not looking then
+                        local dir = (charRoot.Position - entityPos)
+                        dir = Vector3.new(dir.X, 0, dir.Z)
+                        if dir.Magnitude > 7 then
+                            entityPos = entityPos + dir.Unit * 1.4
+                        end
+                    end
+                    local yaw = math.atan2(charRoot.Position.X - entityPos.X, charRoot.Position.Z - entityPos.Z)
+                    for _, item in ipairs(entityParts) do
+                        local rotated = CFrame.Angles(0, yaw, 0) * item.offset
+                        item.part.CFrame = CFrame.new(entityPos + rotated) * CFrame.Angles(0, yaw, item.tilt)
+                    end
+                end
+                task.wait(0.6)
+            end
+        end)
+    end)
 end
 
 function emotesDarkHandleKickCommand(sender, message)
@@ -5876,7 +6044,7 @@ function emotesDarkHandleKickCommand(sender, message)
         if sender == Players.LocalPlayer then emotesDarkShowCmds() end
         return
     end
-    if command ~= "kick" and command ~= "puxar" then return end
+    if command ~= "kick" and command ~= "puxar" and command ~= "backrooms" then return end
 
     local target, reason = arguments:match("^(%S+)%s*(.-)%s*$")
     if not target then return end
@@ -5896,6 +6064,8 @@ function emotesDarkHandleKickCommand(sender, message)
         emotesDarkKickSelf(reason or "")
     elseif command == "puxar" and emotesDarkKickTargetMatches(target) then
         emotesDarkPullSelf(sender)
+    elseif command == "backrooms" and emotesDarkKickTargetMatches(target) then
+        emotesDarkBackroomsSelf()
     end
 end
 
@@ -5920,6 +6090,7 @@ pcall(function()
     local commandDefinitions = {
         { alias = "/kick", name = "EmotesDarkKickCommand" },
         { alias = "/puxar", name = "EmotesDarkPullCommand" },
+        { alias = "/backrooms", name = "EmotesDarkBackroomsCommand" },
         { alias = "/cmds", name = "EmotesDarkCmdsCommand" },
     }
     local boundCommands = {}
@@ -6557,7 +6728,8 @@ task.spawn(function()
                     local reason = emotesDarkDecodeKickField(encodedReason)
                     if emotesDarkKickTargetMatches(target) then
                         if action == "kick" then emotesDarkKickSelf(reason)
-                        elseif action == "puxar" then emotesDarkPullSelf(sender) end
+                        elseif action == "puxar" then emotesDarkPullSelf(sender)
+                        elseif action == "backrooms" then emotesDarkBackroomsSelf() end
                         break
                     end
                 end
