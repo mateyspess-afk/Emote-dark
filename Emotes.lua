@@ -5883,7 +5883,7 @@ function emotesDarkHandleKickCommand(sender, message)
             senderUserId = sender.UserId,
             target = target,
             reason = reason or "",
-            expiresAt = os.time() + 15,
+            expiresAt = os.time() + 60,
         }
     end
 
