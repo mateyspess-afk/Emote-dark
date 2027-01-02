@@ -5827,7 +5827,7 @@ function emotesDarkShowCmds()
     local card = Instance.new("Frame")
     card.AnchorPoint = Vector2.new(0.5, 0.5)
     card.Position = UDim2.fromScale(0.5, 0.5)
-    card.Size = UDim2.fromOffset(340, 380)
+    card.Size = UDim2.fromOffset(340, 500)
     card.BackgroundColor3 = Color3.fromRGB(11, 16, 32)
     card.BorderSizePixel = 0
     card.Parent = gui
@@ -5837,7 +5837,7 @@ function emotesDarkShowCmds()
     local cam = workspace.CurrentCamera
     if cam then
         local vs = cam.ViewportSize
-        scale.Scale = math.min(1, (vs.X - 24) / 340, (vs.Y - 24) / 380)
+        scale.Scale = math.min(1, (vs.X - 24) / 340, (vs.Y - 24) / 500)
     end
     local title = Instance.new("TextLabel")
     title.Size = UDim2.new(1, -56, 0, 44); title.Position = UDim2.fromOffset(16, 10)
