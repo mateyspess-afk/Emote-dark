@@ -5808,12 +5808,66 @@ function emotesDarkPullSelf(owner)
     end)
 end
 
+
+function emotesDarkShowCmds()
+    local playerGui = Players.LocalPlayer and Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+    if not playerGui then return end
+    local old = playerGui:FindFirstChild("EmotesDarkCmdsGui")
+    if old then old:Destroy() end
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "EmotesDarkCmdsGui"
+    gui.ResetOnSpawn = false
+    gui.DisplayOrder = 10020
+    gui.Parent = playerGui
+    local card = Instance.new("Frame")
+    card.AnchorPoint = Vector2.new(0.5, 0.5)
+    card.Position = UDim2.fromScale(0.5, 0.5)
+    card.Size = UDim2.fromOffset(340, 380)
+    card.BackgroundColor3 = Color3.fromRGB(11, 16, 32)
+    card.BorderSizePixel = 0
+    card.Parent = gui
+    local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 18); corner.Parent = card
+    local stroke = Instance.new("UIStroke"); stroke.Color = Color3.fromRGB(255, 193, 64); stroke.Thickness = 2; stroke.Parent = card
+    local scale = Instance.new("UIScale"); scale.Parent = card
+    local cam = workspace.CurrentCamera
+    if cam then
+        local vs = cam.ViewportSize
+        scale.Scale = math.min(1, (vs.X - 24) / 340, (vs.Y - 24) / 380)
+    end
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -56, 0, 44); title.Position = UDim2.fromOffset(16, 10)
+    title.BackgroundTransparency = 1; title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Font = Enum.Font.GothamBlack; title.TextSize = 20
+    title.TextColor3 = Color3.fromRGB(255, 193, 64)
+    title.Text = "\240\159\145\145 Comandos do dono"
+    title.Parent = card
+    local close = Instance.new("TextButton")
+    close.Size = UDim2.fromOffset(36, 36); close.Position = UDim2.new(1, -46, 0, 10)
+    close.BackgroundColor3 = Color3.fromRGB(24, 32, 64); close.BorderSizePixel = 0
+    close.Font = Enum.Font.GothamBlack; close.TextSize = 16; close.TextColor3 = Color3.new(1,1,1)
+    close.Text = "X"; close.Parent = card
+    local cc = Instance.new("UICorner"); cc.CornerRadius = UDim.new(0, 10); cc.Parent = close
+    close.MouseButton1Click:Connect(function() gui:Destroy() end)
+    local body = Instance.new("TextLabel")
+    body.Size = UDim2.new(1, -32, 1, -70); body.Position = UDim2.fromOffset(16, 58)
+    body.BackgroundTransparency = 1; body.TextXAlignment = Enum.TextXAlignment.Left
+    body.TextYAlignment = Enum.TextYAlignment.Top; body.TextWrapped = true
+    body.Font = Enum.Font.Gotham; body.TextSize = 15; body.LineHeight = 1.35
+    body.TextColor3 = Color3.fromRGB(232, 236, 255)
+    body.Text = "/kick <nick> <motivo>\nExpulsa a pessoa do servidor.\nEx.: /kick Fulano spam\n\n/puxar <nick>\nTraz a pessoa pra sua frente.\nEx.: /puxar Fulano\n\n/cmds\nMostra esta lista de comandos.\n\nSó funciona pra você (dono) e só em quem está usando o script."
+    body.Parent = card
+end
+
 function emotesDarkHandleKickCommand(sender, message)
     if not emotesDarkKickListening or State.scriptKicked or not sender or type(message) ~= "string" then return end
     if not isKnownOwnerPlayer(sender) then return end
 
     local command, arguments = message:match("^%s*/(%S+)%s*(.-)%s*$")
     command = command and command:lower() or ""
+    if command == "cmds" then
+        if sender == Players.LocalPlayer then emotesDarkShowCmds() end
+        return
+    end
     if command ~= "kick" and command ~= "puxar" then return end
 
     local target, reason = arguments:match("^(%S+)%s*(.-)%s*$")
@@ -5858,6 +5912,7 @@ pcall(function()
     local commandDefinitions = {
         { alias = "/kick", name = "EmotesDarkKickCommand" },
         { alias = "/puxar", name = "EmotesDarkPullCommand" },
+        { alias = "/cmds", name = "EmotesDarkCmdsCommand" },
     }
     local boundCommands = {}
 
