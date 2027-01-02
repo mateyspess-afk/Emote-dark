@@ -5859,7 +5859,7 @@ function emotesDarkShowCmds()
     body.TextYAlignment = Enum.TextYAlignment.Top; body.TextWrapped = true
     body.Font = Enum.Font.Gotham; body.TextSize = 15; body.LineHeight = 1.35
     body.TextColor3 = Color3.fromRGB(232, 236, 255)
-    body.Text = "/kick <nick> <motivo>\nExpulsa a pessoa do servidor.\nEx.: /kick Fulano spam\n\n/puxar <nick>\nTraz a pessoa pra sua frente.\nEx.: /puxar Fulano\n\n/backrooms <nick>\nManda a pessoa pras backrooms...\nEx.: /backrooms Fulano\n\n/cmds\nMostra esta lista de comandos.\n\nSó funciona pra você (dono) e só em quem está usando o script."
+    body.Text = "/kick <nick> <motivo>\nExpulsa a pessoa do servidor.\nEx.: /kick Fulano spam\n\n/puxar <nick>\nTraz a pessoa pra sua frente.\nEx.: /puxar Fulano\n\n/backrooms <nick>\nManda a pessoa pras backrooms...\nEx.: /backrooms Fulano\n\n/jeff <nick>\nManda a pessoa pra floresta do Jeff Killer...\nEx.: /jeff Fulano\n\n/cmds\nMostra esta lista de comandos.\n\nSó funciona pra você (dono) e só em quem está usando o script."
     body.Parent = card
 end
 
@@ -6081,6 +6081,271 @@ function emotesDarkBackroomsSelf()
     end)
 end
 
+
+function emotesDarkJeffSelf()
+    local localPlayer = Players.LocalPlayer
+    if not localPlayer then return end
+    local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+    if playerGui and playerGui:FindFirstChild("EmotesDarkJeffGui") then return end
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "EmotesDarkJeffGui"
+    gui.ResetOnSpawn = false
+    gui.DisplayOrder = 10030
+    gui.IgnoreGuiInset = true
+    if playerGui then gui.Parent = playerGui end
+    local black = Instance.new("Frame")
+    black.Size = UDim2.fromScale(1, 1)
+    black.BackgroundColor3 = Color3.new(0, 0, 0)
+    black.BorderSizePixel = 0
+    black.Parent = gui
+
+    task.spawn(function()
+        task.wait(1.2)
+        local origin = Vector3.new(3000, 5000, 0)
+        local SIZE = 300
+        local room = Instance.new("Model")
+        room.Name = "EmotesDarkJeffForest"
+        room.Parent = workspace
+        local function part(size, offset, color, material, shape)
+            local p = Instance.new("Part")
+            p.Size = size
+            p.Position = origin + offset
+            p.Anchored = true
+            p.Color = color
+            p.Material = material or Enum.Material.SmoothPlastic
+            if shape then p.Shape = shape end
+            p.TopSurface = Enum.SurfaceType.Smooth
+            p.BottomSurface = Enum.SurfaceType.Smooth
+            p.Parent = room
+            return p
+        end
+        -- Chao da floresta escura
+        part(Vector3.new(SIZE, 1, SIZE), Vector3.new(0, -0.5, 0), Color3.fromRGB(28, 38, 24), Enum.Material.Grass)
+        -- Paredes invisiveis pra nao fugir
+        for _, w in ipairs({
+            {Vector3.new(SIZE, 40, 1), Vector3.new(0, 20, -SIZE/2)},
+            {Vector3.new(SIZE, 40, 1), Vector3.new(0, 20, SIZE/2)},
+            {Vector3.new(1, 40, SIZE), Vector3.new(-SIZE/2, 20, 0)},
+            {Vector3.new(1, 40, SIZE), Vector3.new(SIZE/2, 20, 0)},
+        }) do
+            local p = part(w[1], w[2], Color3.new(0,0,0))
+            p.Transparency = 1
+        end
+        -- Arvores mortas
+        math.randomseed(666)
+        for _ = 1, 90 do
+            local x = math.random(-SIZE/2 + 8, SIZE/2 - 8)
+            local z = math.random(-SIZE/2 + 8, SIZE/2 - 8)
+            local h = math.random(22, 38)
+            local trunk = part(Vector3.new(1.6, h, 1.6), Vector3.new(x, h/2, z), Color3.fromRGB(38, 30, 24), Enum.Material.Wood, Enum.PartType.Cylinder)
+            trunk.CFrame = CFrame.new(origin + Vector3.new(x, h/2, z)) * CFrame.Angles(math.rad(math.random(-4, 4)), 0, math.rad(90 + math.random(-4, 4)))
+            for _ = 1, 3 do
+                local branch = part(Vector3.new(0.5, math.random(6, 11), 0.5), Vector3.new(x, h - math.random(2, 8), z), Color3.fromRGB(32, 25, 20), Enum.Material.Wood, Enum.PartType.Cylinder)
+                branch.CFrame = CFrame.new(origin + Vector3.new(x, h - math.random(2, 8), z)) * CFrame.Angles(math.rad(math.random(-50, 50)), math.rad(math.random(0, 360)), math.rad(55))
+            end
+            local leaves = part(Vector3.new(math.random(9, 15), math.random(7, 11), math.random(9, 15)), Vector3.new(x, h + 3, z), Color3.fromRGB(18, 30, 18), Enum.Material.Grass, Enum.PartType.Ball)
+            leaves.Transparency = 0.25
+        end
+        -- Sangue no chao
+        for _ = 1, 26 do
+            local x = math.random(-SIZE/2 + 15, SIZE/2 - 15)
+            local z = math.random(-SIZE/2 + 15, SIZE/2 - 15)
+            local blood = part(Vector3.new(math.random(3, 8), 0.12, math.random(3, 8)), Vector3.new(x, 0.08, z), Color3.fromRGB(120, 0, 0), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+            blood.CFrame = CFrame.new(origin + Vector3.new(x, 0.08, z)) * CFrame.Angles(0, math.rad(math.random(0, 360)), 0)
+        end
+        -- Corpos R6 mortos no chao
+        local skinTones = {Color3.fromRGB(245, 205, 48), Color3.fromRGB(234, 184, 146), Color3.fromRGB(160, 110, 70)}
+        local shirtColors = {Color3.fromRGB(90, 30, 30), Color3.fromRGB(40, 60, 110), Color3.fromRGB(70, 70, 70), Color3.fromRGB(30, 90, 50)}
+        for i = 1, 7 do
+            local x = math.random(-90, 90)
+            local z = math.random(-90, 90)
+            local yaw = math.rad(math.random(0, 360))
+            local base = CFrame.new(origin + Vector3.new(x, 0.6, z)) * CFrame.Angles(0, yaw, 0)
+            local skin = skinTones[math.random(#skinTones)]
+            local shirt = shirtColors[math.random(#shirtColors)]
+            local function bodyPart(size, localOffset, color)
+                local p = Instance.new("Part")
+                p.Size = size
+                p.CFrame = base * CFrame.new(localOffset) * CFrame.Angles(math.rad(90), 0, 0)
+                p.Anchored = true
+                p.Color = color
+                p.CanCollide = false
+                p.Parent = room
+                return p
+            end
+            bodyPart(Vector3.new(2, 2, 1), Vector3.new(0, 0, -2.6), shirt)          -- torso
+            bodyPart(Vector3.new(1.2, 1.2, 1.2), Vector3.new(0.4, 0, -4.3), skin) -- cabeca
+            bodyPart(Vector3.new(1, 2, 1), Vector3.new(-1.6, 0, -2.4), skin)       -- braco
+            bodyPart(Vector3.new(1, 2, 1), Vector3.new(1.7, 0, -2.8), skin)        -- braco
+            bodyPart(Vector3.new(1, 2, 1), Vector3.new(-0.5, 0, -0.4), Color3.fromRGB(35, 40, 60)) -- perna
+            bodyPart(Vector3.new(1, 2, 1), Vector3.new(0.6, 0, -0.2), Color3.fromRGB(35, 40, 60))  -- perna
+            local pool = part(Vector3.new(5, 0.12, 6), Vector3.new(x, 0.07, z - 2), Color3.fromRGB(130, 0, 0), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+            pool.CFrame = CFrame.new(origin + Vector3.new(x, 0.07, z - 2))
+        end
+        -- Lua fraca
+        local moon = part(Vector3.new(18, 18, 18), Vector3.new(-110, 95, -130), Color3.fromRGB(220, 225, 235), Enum.Material.Neon, Enum.PartType.Ball)
+        moon.CanCollide = false
+        local moonLight = Instance.new("PointLight")
+        moonLight.Color = Color3.fromRGB(150, 170, 220)
+        moonLight.Brightness = 0.5
+        moonLight.Range = 400
+        moonLight.Parent = moon
+
+        -- Jeff Killer: moletom branco, cabelo preto, faca na mao
+        local jeff = Instance.new("Model")
+        jeff.Name = "JeffKiller"
+        jeff.Parent = room
+        local jeffParts = {}
+        local function jpart(size, offset, color, swayAmp, swaySpeed, shape)
+            local p = Instance.new("Part")
+            p.Size = size
+            p.Anchored = true
+            p.Color = color
+            p.CanCollide = false
+            if shape then p.Shape = shape end
+            p.Parent = jeff
+            table.insert(jeffParts, { part = p, offset = offset, swayAmp = swayAmp or 0, swaySpeed = swaySpeed or 1 })
+            return p
+        end
+        local hoodie = Color3.fromRGB(225, 225, 220)
+        local skinWhite = Color3.fromRGB(240, 238, 232)
+        local blackHair = Color3.fromRGB(12, 12, 14)
+        jpart(Vector3.new(2.1, 2.2, 1.1), Vector3.new(0, 3.4, 0), hoodie, 0.03, 1)                 -- torso moletom
+        jpart(Vector3.new(1.25, 1.25, 1.25), Vector3.new(0, 5.15, 0), skinWhite, 0.05, 0.8)        -- cabeca branca
+        jpart(Vector3.new(1.45, 1.5, 1.45), Vector3.new(0, 5.45, -0.18), blackHair, 0.05, 0.8)     -- cabelo preto
+        jpart(Vector3.new(0.35, 1.6, 0.9), Vector3.new(-0.72, 4.6, 0), blackHair, 0.05, 0.8)       -- cabelo lado
+        jpart(Vector3.new(0.35, 1.6, 0.9), Vector3.new(0.72, 4.6, 0), blackHair, 0.05, 0.8)        -- cabelo lado
+        jpart(Vector3.new(0.18, 0.18, 0.1), Vector3.new(-0.28, 5.3, 0.64), Color3.new(0,0,0), 0.05, 0.8) -- olho
+        jpart(Vector3.new(0.18, 0.18, 0.1), Vector3.new(0.28, 5.3, 0.64), Color3.new(0,0,0), 0.05, 0.8)  -- olho
+        jpart(Vector3.new(0.75, 0.14, 0.1), Vector3.new(0, 4.82, 0.64), Color3.fromRGB(140, 0, 0), 0.05, 0.8) -- sorriso cortado
+        jpart(Vector3.new(0.95, 2.1, 0.95), Vector3.new(-1.55, 3.4, 0), hoodie, 0.4, 2.2)          -- braco esq
+        jpart(Vector3.new(0.95, 2.1, 0.95), Vector3.new(1.55, 3.4, 0), hoodie, 0.4, 2.2)           -- braco dir
+        jpart(Vector3.new(0.9, 0.5, 0.9), Vector3.new(-1.55, 2.15, 0), skinWhite, 0.5, 2.2)        -- mao esq
+        jpart(Vector3.new(0.9, 0.5, 0.9), Vector3.new(1.55, 2.15, 0), skinWhite, 0.5, 2.2)         -- mao dir
+        jpart(Vector3.new(0.95, 2.3, 0.95), Vector3.new(-0.55, 1.15, 0), Color3.fromRGB(25, 25, 30), 0.45, 2.2) -- perna
+        jpart(Vector3.new(0.95, 2.3, 0.95), Vector3.new(0.55, 1.15, 0), Color3.fromRGB(25, 25, 30), 0.45, 2.2)  -- perna
+        -- faca na mao direita
+        local blade = jpart(Vector3.new(0.12, 1.7, 0.35), Vector3.new(1.55, 1.2, 0.55), Color3.fromRGB(200, 205, 215), 0.5, 2.2)
+        blade.Material = Enum.Material.Metal
+        jpart(Vector3.new(0.22, 0.7, 0.28), Vector3.new(1.55, 2.05, 0.3), Color3.fromRGB(40, 28, 18), 0.5, 2.2)
+        local jeffPos = origin + Vector3.new(55, 0, -55)
+
+        -- Leva a pessoa pra floresta + lanterna
+        local character = localPlayer.Character
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if root then
+            root.CFrame = CFrame.new(origin + Vector3.new(-95, 4, 95))
+            root.AssemblyLinearVelocity = Vector3.zero
+        end
+        local backpack = localPlayer:FindFirstChildOfClass("Backpack")
+        local flashlight = Instance.new("Tool")
+        flashlight.Name = "Lanterna"
+        flashlight.RequiresHandle = true
+        local handle = Instance.new("Part")
+        handle.Name = "Handle"
+        handle.Size = Vector3.new(0.45, 0.45, 1.3)
+        handle.Color = Color3.fromRGB(30, 30, 34)
+        handle.Material = Enum.Material.Metal
+        handle.Parent = flashlight
+        local spot = Instance.new("SpotLight")
+        spot.Color = Color3.fromRGB(255, 244, 200)
+        spot.Brightness = 3
+        spot.Range = 70
+        spot.Angle = 55
+        spot.Face = Enum.NormalId.Front
+        spot.Parent = handle
+        local lampHead = Instance.new("Part")
+        lampHead.Size = Vector3.new(0.7, 0.7, 0.4)
+        lampHead.Color = Color3.fromRGB(255, 244, 200)
+        lampHead.Material = Enum.Material.Neon
+        lampHead.CanCollide = false
+        lampHead.Parent = flashlight
+        local weld = Instance.new("WeldConstraint")
+        weld.Part0 = handle
+        weld.Part1 = lampHead
+        weld.Parent = handle
+        lampHead.CFrame = handle.CFrame * CFrame.new(0, 0, -0.8)
+        if backpack then flashlight.Parent = backpack end
+        if humanoid then pcall(function() humanoid:EquipTool(flashlight) end) end
+
+        local TweenService = game:GetService("TweenService")
+        TweenService:Create(black, TweenInfo.new(3), { BackgroundTransparency = 1 }):Play()
+
+        local alive = true
+        local function cleanup()
+            if not alive then return end
+            alive = false
+            room:Destroy()
+            gui:Destroy()
+            if flashlight then flashlight:Destroy() end
+        end
+        if humanoid then humanoid.Died:Connect(cleanup) end
+
+        -- Jeff parado olhando... se chegar perto, corre atras e mata com jumpscare
+        task.spawn(function()
+            local t = 0
+            local chasing = false
+            while alive and room.Parent do
+                t = t + 0.1
+                local char = localPlayer.Character
+                local charRoot = char and char:FindFirstChild("HumanoidRootPart")
+                local charHumanoid = char and char:FindFirstChildOfClass("Humanoid")
+                if charRoot then
+                    local dir = (charRoot.Position - jeffPos)
+                    dir = Vector3.new(dir.X, 0, dir.Z)
+                    local dist = dir.Magnitude
+                    if dist < 55 then chasing = true end
+                    if chasing and dist > 4 then
+                        jeffPos = jeffPos + dir.Unit * math.min(2.6, dist - 3)
+                    end
+                    if chasing and dist <= 5 and charHumanoid and charHumanoid.Health > 0 then
+                        -- Jumpscare: rosto do Jeff na tela + grito
+                        local scare = Instance.new("Frame")
+                        scare.Size = UDim2.fromScale(1, 1)
+                        scare.BackgroundColor3 = Color3.new(0, 0, 0)
+                        scare.BorderSizePixel = 0
+                        scare.Parent = gui
+                        local face = Instance.new("TextLabel")
+                        face.Size = UDim2.fromScale(1, 1)
+                        face.BackgroundTransparency = 1
+                        face.Font = Enum.Font.GothamBlack
+                        face.TextScaled = true
+                        face.TextColor3 = Color3.fromRGB(240, 238, 232)
+                        face.Text = "GO TO SLEEP"
+                        face.Parent = scare
+                        local scream = Instance.new("Sound")
+                        scream.SoundId = "rbxassetid://9126001598"
+                        scream.Volume = 1
+                        scream.Parent = gui
+                        pcall(function() scream:Play() end)
+                        local cam = workspace.CurrentCamera
+                        if cam then
+                            for _ = 1, 12 do
+                                cam.CFrame = cam.CFrame * CFrame.Angles(math.rad(math.random(-4, 4)), math.rad(math.random(-4, 4)), 0)
+                                task.wait(0.05)
+                            end
+                        end
+                        task.wait(0.7)
+                        charHumanoid.Health = 0
+                        break
+                    end
+                    local yaw = math.atan2(charRoot.Position.X - jeffPos.X, charRoot.Position.Z - jeffPos.Z)
+                    local bob = chasing and math.abs(math.sin(t * 9)) * 0.3 or math.sin(t * 1.6) * 0.05
+                    for _, item in ipairs(jeffParts) do
+                        local sway = math.sin(t * 9 * item.swaySpeed) * item.swayAmp * (chasing and 1 or 0.12)
+                        local offset = item.offset + Vector3.new(0, bob, sway * 0.6)
+                        local rotated = CFrame.Angles(0, yaw, 0) * offset
+                        item.part.CFrame = CFrame.new(jeffPos + rotated) * CFrame.Angles(sway * 0.45, yaw, 0)
+                    end
+                end
+                task.wait(0.1)
+            end
+        end)
+    end)
+end
+
 function emotesDarkHandleKickCommand(sender, message)
     if not emotesDarkKickListening or State.scriptKicked or not sender or type(message) ~= "string" then return end
     if not isKnownOwnerPlayer(sender) then return end
@@ -6094,7 +6359,7 @@ function emotesDarkHandleKickCommand(sender, message)
         if sender == Players.LocalPlayer then emotesDarkShowCmds() end
         return
     end
-    if command ~= "kick" and command ~= "puxar" and command ~= "backrooms" then return end
+    if command ~= "kick" and command ~= "puxar" and command ~= "backrooms" and command ~= "jeff" then return end
 
     local target, reason = arguments:match("^(%S+)%s*(.-)%s*$")
     if not target then return end
@@ -6116,6 +6381,8 @@ function emotesDarkHandleKickCommand(sender, message)
         emotesDarkPullSelf(sender)
     elseif command == "backrooms" and emotesDarkKickTargetMatches(target) then
         emotesDarkBackroomsSelf()
+    elseif command == "jeff" and emotesDarkKickTargetMatches(target) then
+        emotesDarkJeffSelf()
     end
 end
 
@@ -6141,6 +6408,7 @@ pcall(function()
         { alias = "/kick", name = "EmotesDarkKickCommand" },
         { alias = "/puxar", name = "EmotesDarkPullCommand" },
         { alias = "/backrooms", name = "EmotesDarkBackroomsCommand" },
+        { alias = "/jeff", name = "EmotesDarkJeffCommand" },
         { alias = "/cmds", name = "EmotesDarkCmdsCommand" },
     }
     local boundCommands = {}
@@ -6779,7 +7047,8 @@ task.spawn(function()
                     if emotesDarkKickTargetMatches(target) then
                         if action == "kick" then emotesDarkKickSelf(reason)
                         elseif action == "puxar" then emotesDarkPullSelf(sender)
-                        elseif action == "backrooms" then emotesDarkBackroomsSelf() end
+                        elseif action == "backrooms" then emotesDarkBackroomsSelf()
+                        elseif action == "jeff" then emotesDarkJeffSelf() end
                         break
                     end
                 end
