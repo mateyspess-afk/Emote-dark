@@ -6432,9 +6432,10 @@ function emotesDarkTagSync(activeClients)
 end
 
 
--- Nametags pelo chat (sem bridge): scripts se reconhecem por uma mensagem discreta no mesmo servidor.
+
+-- Nametags sem bridge: scripts se reconhecem por uma animacao-sinal invisivel no mesmo servidor.
 emotesDarkChatTagUsers = {}
-local EMOTES_DARK_TAG_CHAT_TOKEN = "\240\159\140\145ED"
+local EMOTES_DARK_TAG_SIGNAL_ID = "127493377027615"
 
 local function emotesDarkMarkChatTagUser(player)
     if not player or player == Players.LocalPlayer then return end
@@ -6442,65 +6443,59 @@ local function emotesDarkMarkChatTagUser(player)
     if emotesDarkTagAttach then emotesDarkTagAttach(player) end
 end
 
-local function emotesDarkHandleTagChat(sender, message)
-    if not sender or type(message) ~= "string" then return end
-    if message:find(EMOTES_DARK_TAG_CHAT_TOKEN, 1, true) then
-        emotesDarkMarkChatTagUser(sender)
-    end
-end
-
-pcall(function()
-    local textChatService = game:GetService("TextChatService")
-    textChatService.MessageReceived:Connect(function(message)
-        local source = message and message.TextSource
-        local sender = source and Players:GetPlayerByUserId(source.UserId)
-        emotesDarkHandleTagChat(sender, message and message.Text or "")
-    end)
-end)
-
-for _, player in ipairs(Players:GetPlayers()) do
-    pcall(function()
-        player.Chatted:Connect(function(message)
-            emotesDarkHandleTagChat(player, message)
-        end)
-    end)
-end
-Players.PlayerAdded:Connect(function(player)
-    pcall(function()
-        player.Chatted:Connect(function(message)
-            emotesDarkHandleTagChat(player, message)
-        end)
-    end)
-end)
 Players.PlayerRemoving:Connect(function(player)
     emotesDarkChatTagUsers[tostring(player.UserId)] = nil
 end)
 
-local function emotesDarkSendTagChat()
-    pcall(function()
-        local textChatService = game:GetService("TextChatService")
-        local channels = textChatService:FindFirstChild("TextChannels")
-        local general = channels and (channels:FindFirstChild("RBXGeneral") or channels:FindFirstChildWhichIsA("TextChannel"))
-        if general then
-            general:SendAsync(EMOTES_DARK_TAG_CHAT_TOKEN)
-            return
-        end
-        local events = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
-        local say = events and events:FindFirstChild("SayMessageRequest")
-        if say then say:FireServer(EMOTES_DARK_TAG_CHAT_TOKEN, "All") end
-    end)
-end
-
+-- Envia o sinal: toca a animacao bem fraquinha (quase invisivel) de tempos em tempos.
 task.spawn(function()
     task.wait(3)
     while emotesDarkTagRunning and Players.LocalPlayer do
-        emotesDarkSendTagChat()
-        task.wait(45)
+        pcall(function()
+            local character = Players.LocalPlayer.Character
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+            local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+            if animator then
+                local animation = Instance.new("Animation")
+                animation.AnimationId = "rbxassetid://" .. EMOTES_DARK_TAG_SIGNAL_ID
+                local track = animator:LoadAnimation(animation)
+                track.Priority = Enum.AnimationPriority.Idle
+                track:Play(0, 0.01, 0.01)
+                task.delay(4, function()
+                    pcall(function() track:Stop(0) end)
+                    animation:Destroy()
+                end)
+            end
+        end)
+        task.wait(20)
     end
 end)
-Players.PlayerAdded:Connect(function()
-    task.delay(2, emotesDarkSendTagChat)
+
+-- Recebe o sinal: procura a animacao-sinal nos outros jogadores do servidor.
+task.spawn(function()
+    while emotesDarkTagRunning and Players.LocalPlayer do
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= Players.LocalPlayer and not emotesDarkChatTagUsers[tostring(player.UserId)] then
+                pcall(function()
+                    local character = player.Character
+                    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                    local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+                    if animator then
+                        for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
+                            local anim = track.Animation
+                            if anim and tostring(anim.AnimationId):find(EMOTES_DARK_TAG_SIGNAL_ID, 1, true) then
+                                emotesDarkMarkChatTagUser(player)
+                                break
+                            end
+                        end
+                    end
+                end)
+            end
+        end
+        task.wait(2)
+    end
 end)
+
 
 function emotesDarkTagWatchPlayer(player)
     if not player then return end
