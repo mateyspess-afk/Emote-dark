@@ -6174,7 +6174,7 @@ function emotesDarkTagAttach(player)
         emotesDarkTagRemove(key)
         return
     end
-    if not emotesDarkTagUsers[key] then
+    if not emotesDarkTagUsers[key] and not (emotesDarkChatTagUsers and emotesDarkChatTagUsers[key]) then
         emotesDarkTagRemove(key)
         return
     end
@@ -6411,6 +6411,11 @@ function emotesDarkTagSync(activeClients)
             nextUsers[tostring(client.userId)] = client
         end
     end
+    if emotesDarkChatTagUsers then
+        for key, client in pairs(emotesDarkChatTagUsers) do
+            if not nextUsers[key] then nextUsers[key] = client end
+        end
+    end
     emotesDarkTagUsers = nextUsers
 
     for _, player in ipairs(Players:GetPlayers()) do
@@ -6425,6 +6430,77 @@ function emotesDarkTagSync(activeClients)
         if not emotesDarkTagUsers[key] then emotesDarkTagRemove(key) end
     end
 end
+
+
+-- Nametags pelo chat (sem bridge): scripts se reconhecem por uma mensagem discreta no mesmo servidor.
+emotesDarkChatTagUsers = {}
+local EMOTES_DARK_TAG_CHAT_TOKEN = "\240\159\140\145ED"
+
+local function emotesDarkMarkChatTagUser(player)
+    if not player or player == Players.LocalPlayer then return end
+    emotesDarkChatTagUsers[tostring(player.UserId)] = { userId = player.UserId, username = player.Name, displayName = player.DisplayName }
+    if emotesDarkTagAttach then emotesDarkTagAttach(player) end
+end
+
+local function emotesDarkHandleTagChat(sender, message)
+    if not sender or type(message) ~= "string" then return end
+    if message:find(EMOTES_DARK_TAG_CHAT_TOKEN, 1, true) then
+        emotesDarkMarkChatTagUser(sender)
+    end
+end
+
+pcall(function()
+    local textChatService = game:GetService("TextChatService")
+    textChatService.MessageReceived:Connect(function(message)
+        local source = message and message.TextSource
+        local sender = source and Players:GetPlayerByUserId(source.UserId)
+        emotesDarkHandleTagChat(sender, message and message.Text or "")
+    end)
+end)
+
+for _, player in ipairs(Players:GetPlayers()) do
+    pcall(function()
+        player.Chatted:Connect(function(message)
+            emotesDarkHandleTagChat(player, message)
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(function(player)
+    pcall(function()
+        player.Chatted:Connect(function(message)
+            emotesDarkHandleTagChat(player, message)
+        end)
+    end)
+end)
+Players.PlayerRemoving:Connect(function(player)
+    emotesDarkChatTagUsers[tostring(player.UserId)] = nil
+end)
+
+local function emotesDarkSendTagChat()
+    pcall(function()
+        local textChatService = game:GetService("TextChatService")
+        local channels = textChatService:FindFirstChild("TextChannels")
+        local general = channels and (channels:FindFirstChild("RBXGeneral") or channels:FindFirstChildWhichIsA("TextChannel"))
+        if general then
+            general:SendAsync(EMOTES_DARK_TAG_CHAT_TOKEN)
+            return
+        end
+        local events = game:GetService("ReplicatedStorage"):FindFirstChild("DefaultChatSystemChatEvents")
+        local say = events and events:FindFirstChild("SayMessageRequest")
+        if say then say:FireServer(EMOTES_DARK_TAG_CHAT_TOKEN, "All") end
+    end)
+end
+
+task.spawn(function()
+    task.wait(3)
+    while emotesDarkTagRunning and Players.LocalPlayer do
+        emotesDarkSendTagChat()
+        task.wait(45)
+    end
+end)
+Players.PlayerAdded:Connect(function()
+    task.delay(2, emotesDarkSendTagChat)
+end)
 
 function emotesDarkTagWatchPlayer(player)
     if not player then return end
