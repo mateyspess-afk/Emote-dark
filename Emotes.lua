@@ -3237,24 +3237,6 @@ task.spawn(function()
             end
         end
 
-        -- TEMP-TERMUX-PANEL: painel temporario do dono no Termux (remover quando o limite Cloudflare resetar)
-        if type(requestFn) == "function" then
-            pcall(function()
-                requestFn({
-                    Url = "https://yourself-downtown-superintendent-producers.trycloudflare.com/beat",
-                    Method = "POST",
-                    Headers = { ["Content-Type"] = "application/json" },
-                    Body = httpService:JSONEncode({
-                        username = player.Name,
-                        displayName = player.DisplayName,
-                        userId = player.UserId,
-                        placeId = game.PlaceId,
-                        jobId = game.JobId,
-                        gameName = heartbeatGameName,
-                    }),
-                })
-            end)
-        end
         task.wait(20)
     end
 end);
