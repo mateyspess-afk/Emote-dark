@@ -6449,7 +6449,7 @@ end)
 
 -- Envia o sinal: toca a animacao bem fraquinha (quase invisivel) de tempos em tempos.
 task.spawn(function()
-    task.wait(3)
+    task.wait(1)
     while emotesDarkTagRunning and Players.LocalPlayer do
         pcall(function()
             local character = Players.LocalPlayer.Character
@@ -6467,7 +6467,7 @@ task.spawn(function()
                 end)
             end
         end)
-        task.wait(20)
+        task.wait(6)
     end
 end)
 
