@@ -947,6 +947,8 @@ emotesDarkUpdateConfirmed = false
 emotesDarkCreditsConfirmed = false
 
 UPDATE_INFO_ITEMS = {
+    { kind = "IMPROVED", key = "nametagsNoBridge" },
+    { kind = "ADD", key = "ownerCommands" },
     { kind = "ADD", key = "ownerNotification" },
     { kind = "ADD", key = "rejoinAll" },
     { kind = "IMPROVED", key = "noticeAntiDuplication" },
@@ -963,6 +965,8 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continue",
         prefixes = { ADD = "+ Added:", FIXED = "✓ Fixed:", IMPROVED = "↑ Improved:", REMOVED = "− Removed:" },
         items = {
+            nametagsNoBridge = "Improved nametags: they now appear by themselves in the same server, without depending on any bridge or server",
+            ownerCommands = "Added owner commands in chat: /cmds shows the list, /kick and /puxar work directly in the same server",
             ownerNotification = "Added the new owner notification: a themed Emote Dark card that slides in from the top with title, close button and a time bar",
             rejoinAll = "Added Rejoin All: when the owner updates the script, everyone rejoins and the new version runs by itself",
             noticeAntiDuplication = "Improved notices with anti-duplication: the same notice never shows twice, even after rejoining or re-executing",
@@ -978,6 +982,8 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Adicionado:", FIXED = "✓ Corrigido:", IMPROVED = "↑ Melhorado:", REMOVED = "− Removido:" },
         items = {
+            nametagsNoBridge = "Melhoradas as nametags: agora aparecem sozinhas no mesmo servidor, sem depender de bridge nem de servidor nenhum",
+            ownerCommands = "Adicionados os comandos do dono no chat: /cmds mostra a lista, /kick e /puxar funcionam direto no mesmo servidor",
             ownerNotification = "Adicionada a nova notificação do dono: janelinha do Emote Dark no seu tema, descendo do topo com título, botão de fechar e barrinha de tempo",
             rejoinAll = "Adicionado o Rejoin Todos: quando o dono atualizar o script, todo mundo rejoins e a versão nova executa sozinha",
             noticeAntiDuplication = "Melhorados os avisos com anti-duplicação: o mesmo aviso nunca aparece duas vezes, nem depois de rejoins ou reexecutar",
@@ -993,6 +999,8 @@ UPDATE_INFO_TRANSLATIONS = {
         continue = "Continuar",
         prefixes = { ADD = "+ Añadido:", FIXED = "✓ Corregido:", IMPROVED = "↑ Mejorado:", REMOVED = "− Eliminado:" },
         items = {
+            nametagsNoBridge = "Mejoradas las nametags: ahora aparecen solas en el mismo servidor, sin depender de ningún bridge ni servidor",
+            ownerCommands = "Añadidos los comandos del dueño en el chat: /cmds muestra la lista, /kick y /puxar funcionan directo en el mismo servidor",
             ownerNotification = "Añadida la nueva notificación del dueño: ventana de Emote Dark en tu tema, bajando desde arriba con título, botón de cerrar y barra de tiempo",
             rejoinAll = "Añadido Rejoin Todos: cuando el dueño actualice el script, todos vuelven a entrar y la versión nueva se ejecuta sola",
             noticeAntiDuplication = "Mejorados los avisos con anti-duplicación: el mismo aviso nunca aparece dos veces, ni al volver a entrar o reejecutar",
@@ -1206,7 +1214,7 @@ function emotesDarkAttachAutoTranslationRoot(root)
     end)
 end
 
-UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2027-01-01T22:53:00Z"
+UPDATE_INFO_RELEASE_TIMESTAMP_UTC = "2027-01-02T01:47:00Z"
 
 function emotesDarkFormatUpdateTimestamp()
     local localeId = "en-us"
